@@ -83,8 +83,32 @@ export function initPortfolioInteractions() {
 
   // Damped, small pointer depth. Uses the existing GSAP ticker, not another render loop.
   const pointerMotion = gsap.matchMedia();
-  pointerMotion.add('(prefers-reduced-motion: no-preference) and (pointer: fine)', () => {
+  pointerMotion.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
     const pointerEvents = new AbortController();
+    const depthScenes: HTMLElement[] = [];
+    const resetDepth: (() => void)[] = [];
+    document.querySelectorAll<HTMLElement>('[data-depth-root]').forEach(root => {
+      const scene = root.querySelector<HTMLElement>('.about-visual, .knowledge-visual');
+      if (!scene) return;
+      depthScenes.push(scene);
+      gsap.set(scene, { '--depth-x': 0, '--depth-y': 0 });
+      const tiltX = gsap.quickTo(scene, '--depth-x', { duration: .9, ease: 'power3.out' });
+      const tiltY = gsap.quickTo(scene, '--depth-y', { duration: .9, ease: 'power3.out' });
+      const reset = () => { tiltX(0); tiltY(0); };
+      resetDepth.push(reset);
+      root.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' || isAmbientPaused() || root.querySelector(':focus-visible')) return;
+        const bounds = root.getBoundingClientRect();
+        if (!bounds.width || !bounds.height) return;
+        const x = gsap.utils.clamp(-1, 1, (event.clientX - bounds.left) / bounds.width * 2 - 1);
+        const y = gsap.utils.clamp(-1, 1, (event.clientY - bounds.top) / bounds.height * 2 - 1);
+        tiltX(-y * 3);
+        tiltY(x * 5);
+      }, { signal: pointerEvents.signal, passive: true });
+      root.addEventListener('pointerleave', reset, { signal: pointerEvents.signal });
+      root.addEventListener('focusin', reset, { signal: pointerEvents.signal });
+    });
+    document.addEventListener('portfolio:motion-change', () => resetDepth.forEach(reset => reset()), { signal: pointerEvents.signal });
     document.querySelectorAll<HTMLElement>('[data-project-visual]').forEach(visual => {
       const media = visual.querySelector<HTMLElement>('[data-project-media]');
       if (!media) return;
@@ -100,7 +124,11 @@ export function initPortfolioInteractions() {
       }, { signal: pointerEvents.signal, passive: true });
       visual.addEventListener('pointerleave', () => { rotateX(0); rotateY(0); }, { signal: pointerEvents.signal });
     });
-    return () => pointerEvents.abort();
+    return () => {
+      pointerEvents.abort();
+      gsap.killTweensOf(depthScenes);
+      depthScenes.forEach(scene => { scene.style.removeProperty('--depth-x'); scene.style.removeProperty('--depth-y'); });
+    };
   });
 
   const feedback = document.querySelector<HTMLElement>('[data-copy-feedback]');

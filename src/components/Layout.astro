@@ -18,6 +18,7 @@ import '../styles/components/spatial-narrative.scss';
 import '../styles/components/system-explorer.scss';
 import '../styles/components/about-scenes.scss';
 import '../styles/components/knowledge-illustrations.scss';
+import '../styles/components/visual-depth.scss';
 import '../styles/page-transitions.css';
 import Preloader from './Preloader.astro';
 import BackToTop from './BackToTop.astro';
@@ -62,6 +63,7 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/assets/fonts/manrope/manrope-latin-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

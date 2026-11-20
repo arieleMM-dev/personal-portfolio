@@ -1,0 +1,36 @@
+// The copy stays still; only the explanatory stage follows the visitor's viewpoint.
+[data-depth-root] :is(.about-visual, .knowledge-visual) {
+  --depth-x: 0;
+  --depth-y: 0;
+  transform: perspective(1100px) rotateX(calc(var(--depth-x) * 1deg)) rotateY(calc(var(--depth-y) * 1deg));
+  transform-style: preserve-3d;
+  isolation: auto;
+}
+.api-clients, .api-service, .logic-lab__composition, .logic-outcomes,
+.data-workshop__before, .data-workshop__after, .knowledge-module {
+  transform-style: preserve-3d;
+}
+.api-browser { transform: rotateY(15deg) rotateZ(-5deg) translateZ(28px); box-shadow: 7px 20px 24px -14px #1a3b5670; }
+.api-mobile { transform: rotate(8deg) translateZ(18px); }
+.api-service__rack { transform: rotateY(-22deg) rotateX(8deg) translateZ(32px); }
+.api-response { transform: rotate(4deg) translateZ(36px); box-shadow: 10px 24px 30px -15px #26455f66, inset 0 1px 0 #fff; }
+.api-request { transform: rotate(-6deg) translateZ(60px); box-shadow: 5px 19px 24px -15px #294d6880; }
+.reservation-ticket { transform: rotate(-6deg) translateZ(32px); box-shadow: 7px 23px 29px -16px #294c6975, inset 0 1px 0 #fff; }
+.logic-engine > div { transform: rotate(-9deg) translateZ(20px); }
+.logic-outcome { transform: translateZ(26px); box-shadow: 7px 16px 24px -19px #24466380; }
+.source-note { transform: rotate(-10deg) translateZ(17px); }
+.source-sheet { transform: rotate(9deg) translateZ(40px); }
+.source-message { transform: translateZ(55px); }
+.organized-data { transform: rotateY(-5deg) translateZ(22px); box-shadow: 10px 23px 32px -16px #264b6766, inset 0 1px 0 #fff; }
+.data-model-badge { transform: rotate(5deg) translateZ(48px); }
+.knowledge-phone { transform: rotateY(-12deg) rotateZ(-4deg) translateZ(24px); box-shadow: 9px 9px 0 -5px #5b7283, 15px 27px 32px -17px #203c5370, inset 0 1px 0 #fff; }
+.knowledge-receipt { transform: rotate(-3deg) translateZ(64px); box-shadow: 6px 22px 27px -15px #29496075, inset 0 1px 0 #fff; }
+.knowledge-validation { transform: translateX(-50%) rotateY(-10deg) rotateZ(-3deg) translateZ(22px); box-shadow: 8px 8px 0 -4px #8da8bb, 15px 27px 32px -16px #2a496166, inset 0 1px 0 #fff; }
+.knowledge-module__layer { transform: rotateY(-15deg) rotateZ(-8deg) translateZ(calc((2 - var(--layer)) * 20px)); box-shadow: 8px 8px 0 -4px #19394e, 12px 25px 29px -16px #0009, inset 0 1px 0 #ecf6fd85; }
+
+@media (max-width: 650px) {
+  .api-response { transform: rotate(2deg); }
+}
+@media (prefers-reduced-motion: reduce), (hover: none) {
+  [data-depth-root] :is(.about-visual, .knowledge-visual) { transform: none; }
+}

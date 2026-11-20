@@ -1,5 +1,22 @@
 @use 'variables' as *;
 
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/assets/fonts/manrope/manrope-latin-variable.woff2') format('woff2');
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/assets/fonts/manrope/manrope-latin-ext-variable.woff2') format('woff2');
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
 *,
 *::before,
 *::after {
@@ -15,7 +32,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-padding-top: var(--header-clearance, 6rem);
-  scrollbar-color: #375879 #030916;
+  scrollbar-color: #465361 #040506;
 }
 
 html.lenis,
@@ -39,10 +56,13 @@ body {
   font-family: $font-sans;
   background-color: $color-bg;
   color: $color-text;
+  line-height: 1.6;
   overflow-x: hidden;
 }
 
 ::selection { background: rgba(102, 217, 255, 0.25); color: #fff; }
+h1, h2, h3 { text-wrap: balance; }
+button, input { font-variant-numeric: tabular-nums; }
 [hidden] { display: none !important; }
 :where(a, button, summary):focus-visible { outline: 2px solid #66d9ff; outline-offset: 5px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {

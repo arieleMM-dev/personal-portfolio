@@ -21,7 +21,7 @@ const copy = translations.es;
   </div>
   <div class="skill-panels" data-skill-panels>
     {columns.map((col, i) => (
-      <article class={`skill-panel skill-panel--${i}`} data-skill-panel={i} data-active={i === 0 ? 'true' : 'false'}>
+      <article class={`skill-panel skill-panel--${i}`} data-depth-root data-skill-panel={i} data-active={i === 0 ? 'true' : 'false'}>
         <h3><button class="skill-panel__trigger" type="button" id={`skill-trigger-${i}`} data-skill-select={i} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`skill-body-${i}`}><span data-i18n={col.titleKey}>{copy[col.titleKey]}</span><i aria-hidden="true">↗</i></button></h3>
         <div class="skill-panel__body" id={`skill-body-${i}`} role="region" aria-labelledby={`skill-trigger-${i}`} hidden={i !== 0}>
           <div class="skill-panel__copy">
