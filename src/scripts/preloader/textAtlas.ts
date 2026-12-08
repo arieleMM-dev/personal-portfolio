@@ -19,26 +19,37 @@ const DEV_WORDS = [
 export const MARQUEE_ROW_COUNT = 8;
 
 /**
- * Build a long marquee string by repeating shuffled words.
- * The string is long enough to fill the atlas width many times over,
- * ensuring a seamless wrap when UV-scrolled.
+ * Pick a deterministic, shuffled sequence of whole words that fits cleanly
+ * inside the atlas width so UV fract wrapping never slices or merges words.
  */
-function buildMarqueeString(seed: number): string {
-  // Deterministic-ish shuffle per row so each band looks different
+function buildSeamlessRowWords(
+  ctx: CanvasRenderingContext2D,
+  seed: number,
+  atlasWidth: number,
+  minSeparatorWidth: number,
+): string[] {
   const words = [...DEV_WORDS];
   for (let i = words.length - 1; i > 0; i--) {
     const j = Math.abs(((seed * 2654435761) ^ (i * 340573321)) % (i + 1));
     [words[i], words[j]] = [words[j], words[i]];
   }
 
-  const separator = ' · ';
-  let line = '';
-  // Repeat until we have a very wide string (we need at least 2× atlas width
-  // worth of text so the fract(uv.x) wrap is seamless)
-  while (line.length < 600) {
-    line += words.join(separator) + separator;
+  const chosen: string[] = [];
+  let usedWidth = 0;
+  for (const word of words) {
+    const wordWidth = ctx.measureText(word).width;
+    const nextWidth = usedWidth + wordWidth + minSeparatorWidth;
+    if (nextWidth > atlasWidth) {
+      if (chosen.length === 0) {
+        chosen.push(word);
+        usedWidth = nextWidth;
+      }
+      break;
+    }
+    chosen.push(word);
+    usedWidth = nextWidth;
   }
-  return line;
+  return chosen;
 }
 
 export function createTextAtlasCanvas(
@@ -61,13 +72,24 @@ export function createTextAtlasCanvas(
   ctx.font = `500 ${fontSize}px "JetBrains Mono", "Fira Code", monospace`;
   ctx.textBaseline = 'middle';
 
-  for (let i = 0; i < MARQUEE_ROW_COUNT; i++) {
-    const line = buildMarqueeString(i + 1);
-    const y = i * bandHeight + bandHeight * 0.5;
+  const dotWidth = ctx.measureText('·').width;
+  const minGap = ctx.measureText('   ·   ').width;
 
-    // Draw the text starting from 0 — it will tile via UV fract in the shader.
-    // We draw twice to guarantee full coverage of the atlas width.
-    ctx.fillText(line, 0, y);
+  for (let i = 0; i < MARQUEE_ROW_COUNT; i++) {
+    const rowWords = buildSeamlessRowWords(ctx, i + 1, width, minGap);
+    const y = i * bandHeight + bandHeight * 0.5;
+    const widths = rowWords.map((word) => ctx.measureText(word).width);
+    const wordsTotal = widths.reduce((sum, w) => sum + w, 0);
+    const gap = Math.max(minGap, (width - wordsTotal) / rowWords.length);
+
+    let x = gap * 0.5;
+    for (let k = 0; k < rowWords.length; k++) {
+      ctx.fillText(rowWords[k], x, y);
+      const dotX = x + widths[k] + (gap - dotWidth) * 0.5;
+      // Wrap the trailing dot cleanly if it crosses the seam.
+      ctx.fillText('·', dotX >= width ? dotX - width : dotX, y);
+      x += widths[k] + gap;
+    }
   }
 
   return canvas;

@@ -8,19 +8,19 @@
     </div>
   </div>
 
-  <button class="preloader__skip" data-preloader-skip aria-label="Saltar intro">
-    Saltar <span aria-hidden="true">→</span>
+  <button class="preloader__skip" data-preloader-skip aria-label="Saltar intro" data-i18n-aria-label="preloader.skipLabel">
+    <span data-i18n="preloader.skip">Saltar</span> <span aria-hidden="true">→</span>
   </button>
 
   <!-- DOM-based phrase with CSS glow animation -->
   <div class="preloader__phrase" data-preloader-phrase>
-    <p class="preloader__phrase-text">
+    <p class="preloader__phrase-text" data-i18n="preloader.phrase">
       Donde el mundo ve infinitos problemas, sé el precursor de infinitas soluciones
     </p>
   </div>
 
   <!-- Accesibilidad: frase leída por screen readers -->
-  <p class="preloader__sr-only" aria-live="polite">
-    Donde el mundo ve infinitos problemas, se el precursor de infinitas soluciones
+  <p class="preloader__sr-only" aria-live="polite" data-i18n="preloader.phrase">
+    Donde el mundo ve infinitos problemas, sé el precursor de infinitas soluciones
   </p>
 </div>

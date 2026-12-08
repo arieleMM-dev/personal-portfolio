@@ -19,7 +19,8 @@
 .section-kicker { display: flex; gap: 1rem; align-items: center; color: $color-accent; font-family: $font-mono; font-size: 0.7rem; letter-spacing: 0.13em; text-transform: uppercase; margin-bottom: 1.7rem; line-height: 1.6; }
 .section-kicker::before { content: '/'; color: #7186a6; }
 .section-title { font-family: $font-sans; font-size: clamp(2.7rem, 5.3vw, 4.6rem); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; color: $color-text; }
-.section-title > span { color: #92b7d8; }
+.section-title > span:not([data-title-content]),
+.section-title [data-title-content] > span:not(.title-paint__mask) { color: #92b7d8; }
 .section-title[tabindex='-1']:focus, .hero__title[tabindex='-1']:focus { outline: none; }
 .section-title[tabindex='-1']:focus-visible, .hero__title[tabindex='-1']:focus-visible { text-decoration: underline; text-decoration-color: rgba(102, 217, 255, 0.6); text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
 .section-copy { color: #a0b3ce; font-size: clamp(1.1rem, 1.6vw, 1.25rem); line-height: 1.65; max-width: 580px; margin-top: 1.4rem; text-wrap: pretty; }

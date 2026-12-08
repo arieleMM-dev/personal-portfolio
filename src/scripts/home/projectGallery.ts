@@ -1,6 +1,7 @@
-import { technologyIcon } from '../../data/technologies';
+import { technologyIcon, technologyIcons } from '../../data/technologies';
 import { translations } from '../../data/translations';
 import { projects, type Project, type Language } from '../../data/work';
+import { scrollTo } from '../lenis';
 
 export function initProjectGallery() {
   const dialog = document.querySelector<HTMLDialogElement>('#work-modal');
@@ -74,9 +75,16 @@ export function initProjectGallery() {
     const lang = language();
     setText('#modal-title', activeProject.displayTitle[lang]);
     setText('#modal-short', activeProject.short[lang]);
-    const cover = modal.querySelector<HTMLImageElement>('#modal-cover')!;
-    cover.src = activeProject.image;
-    cover.alt = activeProject.gallery[0]?.description[lang] ?? activeProject.displayTitle[lang];
+    setText('#modal-outcome', activeProject.outcome[lang]);
+    setText('#modal-status', translations[lang][`work.status.${activeProject.status}`]);
+    const cover = modal.querySelector<HTMLElement>('#modal-cover')!;
+    const sourceCover = returnFocus?.querySelector('[data-cover-content]');
+    if (sourceCover) cover.replaceChildren(sourceCover.cloneNode(true));
+    const coverButton = modal.querySelector<HTMLButtonElement>('.work-modal__cover')!;
+    const hasScreens = activeProject.gallery.length > 0;
+    coverButton.setAttribute('aria-disabled', String(!hasScreens));
+    coverButton.tabIndex = hasScreens ? 0 : -1;
+    coverButton.setAttribute('aria-label', hasScreens ? translations[lang]['work.gallery'] : activeProject.displayTitle[lang]);
     viewport.setAttribute('aria-label', lang === 'es' ? 'Imagen del proyecto' : 'Project image');
     setZoom(zoomed);
     const bullets = modal.querySelector<HTMLElement>('#modal-bullets')!;
@@ -88,17 +96,21 @@ export function initProjectGallery() {
     const tags = modal.querySelector<HTMLElement>('#modal-tags')!;
     tags.replaceChildren(...activeProject.tags.map(text => {
       const li = document.createElement('li');
-      const icon = document.createElement('span');
       li.translate = false;
-      icon.className = 'tech-icon';
-      icon.setAttribute('aria-hidden', 'true');
-      icon.style.setProperty('--tech-icon', `url('${technologyIcon(text)}')`);
+      if (Object.hasOwn(technologyIcons, text)) {
+        const icon = document.createElement('span');
+        icon.className = 'tech-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.style.setProperty('--tech-icon', `url('${technologyIcon(text)}')`);
+        li.append(icon);
+      } else {
+        li.className = 'tech-list__plain';
+      }
       const label = document.createElement('span');
       label.textContent = text;
-      li.append(icon, label);
+      li.append(label);
       return li;
     }));
-    modal.querySelector('#modal-gallery-btn')?.toggleAttribute('hidden', !activeProject.gallery.length);
     modal.querySelector('[data-modal-close]')?.setAttribute('aria-label', lang === 'es' ? 'Cerrar proyecto' : 'Close project');
     modal.querySelector('#modal-gallery-prev')?.setAttribute('aria-label', lang === 'es' ? 'Imagen anterior' : 'Previous image');
     modal.querySelector('#modal-gallery-next')?.setAttribute('aria-label', lang === 'es' ? 'Imagen siguiente' : 'Next image');
@@ -107,9 +119,8 @@ export function initProjectGallery() {
   document.querySelectorAll<HTMLButtonElement>('[data-project-open]').forEach(button => {
     button.addEventListener('click', () => {
       const id = button.dataset.projectOpen;
-      if (!id || !(id in projects)) return;
+      if (!id || !Object.hasOwn(projects, id)) return;
       const project: Project = projects[id as keyof typeof projects];
-      if (project.status === 'En desarrollo') return;
       activeProject = project;
       touchStart = null;
       returnFocus = button;
@@ -140,6 +151,15 @@ export function initProjectGallery() {
     }, { signal });
   });
   modal.querySelector('[data-modal-close]')?.addEventListener('click', () => modal.close(), { signal });
+  modal.querySelector('[data-modal-contact]')?.addEventListener('click', () => {
+    returnFocus = null;
+    modal.close();
+    const contact = document.querySelector<HTMLElement>('#contact');
+    if (contact) {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scrollTo(contact, { duration: reduced ? 0 : 1.4, offset: parseFloat(getComputedStyle(contact).paddingTop) || 0, hash: '#contact' });
+    }
+  }, { signal });
   modal.addEventListener('click', event => {
     // A backdrop click closes the dialog; empty space inside it does not.
     if (event.target !== modal) return;
@@ -151,6 +171,7 @@ export function initProjectGallery() {
     returnFocus?.focus({ preventScroll: true });
   }, { signal });
   modal.querySelectorAll('[data-open-gallery]').forEach(button => button.addEventListener('click', () => {
+    if (!activeProject?.gallery.length) return;
     body.hidden = true;
     gallery.hidden = false;
     renderImage();
@@ -160,7 +181,7 @@ export function initProjectGallery() {
   modal.querySelector('#modal-gallery-back')?.addEventListener('click', () => {
     gallery.hidden = true;
     body.hidden = false;
-    modal.querySelector<HTMLButtonElement>('#modal-gallery-btn')?.focus({ preventScroll: true });
+    modal.querySelector<HTMLButtonElement>('.work-modal__cover')?.focus({ preventScroll: true });
   }, { signal });
   function navigate(direction: number) {
     const count = activeProject?.gallery.length ?? 0;

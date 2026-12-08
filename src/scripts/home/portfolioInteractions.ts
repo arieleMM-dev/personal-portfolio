@@ -36,7 +36,6 @@ export function initPortfolioInteractions() {
   document.addEventListener('portfolio:motion-change', updateAmbient, { signal });
 
   const disclosureState = new Map<HTMLDetailsElement, boolean>();
-  document.querySelector<HTMLDetailsElement>('[data-work-more]')?.addEventListener('toggle', () => ScrollTrigger.refresh(), { signal });
   const updateDisclosureLabel = (details: HTMLDetailsElement, open: boolean) => {
     const label = details.querySelector<HTMLElement>('[data-disclosure-label]');
     const key = open ? 'common.collapse' : 'common.expand';
@@ -134,14 +133,16 @@ export function initPortfolioInteractions() {
   const feedback = document.querySelector<HTMLElement>('[data-copy-feedback]');
   let feedbackTimer: ReturnType<typeof setTimeout> | undefined;
   document.querySelector<HTMLButtonElement>('[data-copy-email]')?.addEventListener('click', () => {
-    const copy = navigator.clipboard?.writeText(getContactEmail()) ?? Promise.reject(new Error('Clipboard unavailable'));
+    const email = getContactEmail();
+    const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+    const copy = navigator.clipboard?.writeText(email) ?? Promise.reject(new Error('Clipboard unavailable'));
     void copy.then(() => {
-      if (feedback) feedback.textContent = translations[document.documentElement.lang === 'es' ? 'es' : 'en']['contact.copied'];
+      if (feedback) feedback.textContent = `${email} · ${translations[lang]['contact.copied']}`;
     }).catch(() => {
-      if (feedback) feedback.textContent = translations[document.documentElement.lang === 'es' ? 'es' : 'en']['contact.copyError'];
+      if (feedback) feedback.textContent = `${email} · ${translations[lang]['contact.copyError']}`;
     });
     clearTimeout(feedbackTimer);
-    feedbackTimer = setTimeout(() => { if (feedback) feedback.textContent = ''; }, 5000);
+    feedbackTimer = setTimeout(() => { if (feedback) feedback.textContent = ''; }, 7000);
   }, { signal });
   document.querySelector<HTMLButtonElement>('[data-compose-email]')?.addEventListener('click', () => {
     window.location.href = 'mailto:' + getContactEmail();

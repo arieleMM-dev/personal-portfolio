@@ -189,12 +189,12 @@ export function initGalleryInvitation(link: HTMLAnchorElement) {
     const arrival = { value: 0 };
     const reach = Math.min(110, measuredWidth * .2);
     writing.set(penTip, { opacity: 1 }, 0);
-    writing.to(arrival, { value: 1, duration: .8, ease: 'power2.inOut', onUpdate() {
+    writing.to(arrival, { value: 1, duration: .34, ease: 'power2.inOut', onUpdate() {
       const t = arrival.value;
       placeBrush(start.x - (1 - t) * reach, start.y + (1 - t) * 42 - Math.sin(t * Math.PI) * 46, -25 + t * 45, .8 + t * .2);
     } }, 0);
-    splash(.79, start.x, start.y, 0);
-    let cursor = .82;
+    splash(.33, start.x, start.y, 0);
+    let cursor = .35;
     const lineThreshold = parseFloat(getComputedStyle(label!).fontSize) * .8;
     letters.forEach(({ path, coverage, box }, index) => {
       const preceding = letters[index - 1];
@@ -204,39 +204,39 @@ export function initGalleryInvitation(link: HTMLAnchorElement) {
         const lift = { value: 0 };
         const from = { x: preceding.box.x + end.x * preceding.box.width, y: preceding.box.y + end.y * preceding.box.height };
         const to = { x: box.x + next.x * box.width, y: box.y + next.y * box.height };
-        writing!.to(lift, { value: 1, duration: .22, ease: 'sine.inOut', onUpdate() {
+        writing!.to(lift, { value: 1, duration: .09, ease: 'sine.inOut', onUpdate() {
           const t = lift.value;
-          placeBrush(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 30, 15 + Math.sin(t * Math.PI) * 30, .86);
+          placeBrush(from.x + (to.x - from.x) * t, from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 26, 15 + Math.sin(t * Math.PI) * 26, .86);
         } }, cursor);
-        cursor += .22;
+        cursor += .09;
       }
-      const duration = 3.05 / total * (index === 0 ? 1.8 : 1 + Math.sin(index * 1.8) * .26);
+      const duration = 1.28 / total * (index === 0 ? 1.55 : 1 + Math.sin(index * 1.8) * .2);
       const length = path.getTotalLength();
       const progress = { value: 0 };
       writing!.to(path, { strokeDashoffset: 0, duration, ease: 'sine.inOut' }, cursor);
       writing!.to(progress, { value: 1, duration, ease: 'sine.inOut', onUpdate() {
         const point = path.getPointAtLength(progress.value * length);
         placeBrush(box.x + point.x * box.width, box.y + point.y * box.height,
-          18 + Math.sin(progress.value * Math.PI * 2) * 16 + Math.sin(index) * 8,
-          .92 + Math.sin(progress.value * Math.PI) * .16);
+          18 + Math.sin(progress.value * Math.PI * 2) * 14 + Math.sin(index) * 6,
+          .92 + Math.sin(progress.value * Math.PI) * .14);
       } }, cursor);
-      writing!.to(coverage, { attr: { opacity: 1 }, duration: .13, ease: 'sine.out' }, cursor + duration * .8);
-      if (index % 5 === 0 || index === total - 1) splash(cursor + duration * .65, box.x + box.width * .8, box.y + box.height * .65, index);
-      cursor += duration + (index === 6 || index === 18 ? .14 : .008);
+      writing!.to(coverage, { attr: { opacity: 1 }, duration: .08, ease: 'sine.out' }, cursor + duration * .78);
+      if (index % 6 === 0 || index === total - 1) splash(cursor + duration * .65, box.x + box.width * .8, box.y + box.height * .65, index);
+      cursor += duration + (index === 6 || index === 18 ? .05 : .004);
     });
     // A final flick releases ink without drawing a frame around the lettering.
     const last = letters[letters.length - 1];
     const endPoint = last.path.getPointAtLength(last.path.getTotalLength());
     const previousPoint = { x: last.box.x + endPoint.x * last.box.width, y: last.box.y + endPoint.y * last.box.height };
-    splash(cursor + .04, previousPoint.x, previousPoint.y - 3, 31);
+    splash(cursor + .02, previousPoint.x, previousPoint.y - 3, 31);
     const departure = { value: 0 };
-    writing.to(departure, { value: 1, duration: .65, ease: 'sine.inOut', onUpdate() {
+    writing.to(departure, { value: 1, duration: .34, ease: 'sine.inOut', onUpdate() {
       const t = departure.value;
       placeBrush(previousPoint.x + t * 22 + Math.sin(t * Math.PI) * 12,
-        previousPoint.y - t * 62 - Math.sin(t * Math.PI) * 16,
-        20 + Math.sin(t * Math.PI) * 34 - t * 18, 1 - t * .24);
+        previousPoint.y - t * 56 - Math.sin(t * Math.PI) * 14,
+        20 + Math.sin(t * Math.PI) * 30 - t * 18, 1 - t * .24);
     } }, cursor);
-    writing.to(penTip, { opacity: 0, duration: .4 }, cursor + .25);
+    writing.to(penTip, { opacity: 0, duration: .24 }, cursor + .12);
   }
 
   function scheduleLayout() {

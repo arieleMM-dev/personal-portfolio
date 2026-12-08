@@ -32,11 +32,14 @@
 ## 3. Guía de selección por contexto
 - Landing pages, portafolios, web comercial: `ui-ux-pro-max` O `design-taste-frontend` como principal; `hallmark` para revisión visual o alternativa. `scroll-world` solo si se solicita una experiencia inmersiva.
 - Dashboards, SaaS, ERP, aplicaciones internas: `interface-design` como principal; `ui-ux-pro-max` como complemento si aporta criterios concretos.
+- Pulido de componentes, interacciones y movimiento: colección `emilkowalski/skills`; `emil-design-eng` si no hay una opción más específica. Consultar A.2 del catálogo y elegir según creación, revisión o rendimiento; no cargar toda la colección ni añadir animaciones sin propósito.
+- Implementación frontend con HTML/CSS/JS o APIs del navegador: considerar `modern-web-guidance` (Google Chrome) para prácticas y compatibilidad actuales; ver A.1 del catálogo. Puede complementar la skill visual elegida; no cargar ambas para repetir el mismo trabajo ni ejecutar su CLI sin autorización.
 - Diagramas de componentes, secuencia, ERD o procesos: `archify` cuando se solicita una representación visual.
+- Reconstrucción 3D desde una imagen: `img2threejs` si se pide un modelo procedural Three.js; consultar su referencia específica del selector. No activarla para interfaces o imágenes 2D; el instalador oficial no soporta Windows nativo en la revisión actual.
 - Presentaciones HTML: `frontend-slides`, no para programar interfaces de producción.
 - Recreación autorizada de una web de referencia: `website-cloner` si se solicita explícitamente el flujo integral; comprobar sus dependencias y permisos.
 - Corrección de errores: `bug-hunter` (si la implementación instalada coincide con este nombre) con reproducción, causa, corrección mínima y regresión.
-- Seguridad de una función concreta: metodología OWASP y revisión focalizada; auditoría integral con `security-audit` solo ante solicitud explícita de revisión completa.
+- Vulnerabilidades web o de una función concreta: OWASP Top 10:2025; consultar B.1 del catálogo. Priorizar como referencia `owasp-top-10` de `microsoft/hve-core`, verificando disponibilidad y compatibilidad: HVE Core soporta el entorno Copilot, no una instalación nativa Codex confirmada. OWASP Playbook es alternativa basada en 2021. Auditoría integral solo ante solicitud explícita; no activar el orquestador HVE por defecto.
 - Protección del entorno del agente: `cc-safety-net` y `agent-guard` son integraciones/herramientas de control; no presumas que se activan con solo cargar un SKILL.md.
 - Análisis avanzado: considerar Trail of Bits, VBSEC, Ghost Security u otras herramientas solo si son compatibles y aportan una capacidad necesaria.
 
@@ -64,15 +67,15 @@
 6. Ejecutar verificaciones realmente disponibles; no declarar éxito sin evidencia.
 7. Reportar archivos modificados, pruebas realizadas, errores y riesgos pendientes.
 
-## 7. Configuración específica por proyecto (RELLENAR)
-- Producto y usuarios: [describir]
-- Stack frontend: [describir o N/A]
-- Stack backend: [describir o N/A]
-- Base de datos: [describir o N/A]
-- Arquitectura prevista: [describir o pendiente]
-- Package manager: [npm/pnpm/yarn/bun/otro]
-- Comando de lint: [comando real]
-- Comando de typecheck: [comando real]
-- Comando de test: [comando real]
-- Comando de build: [comando real]
-- Servicios externos y restricciones: [describir]
+## 7. Configuración específica por proyecto
+- Producto y usuarios: Portafolio personal y comercial de Ariel Morillo (`arielmorillo-dev.vercel.app`), bilingüe ES/EN, orientado a clientes potenciales y líderes de ingeniería; incluye portafolio técnico (`/`) y galería visual (`/experiencias/`).
+- Stack frontend: Astro 6, TypeScript (strict), Tailwind CSS v4 (`@tailwindcss/vite`), SCSS, Three.js (Hero 3D y galería `/experiencias/`), GSAP + ScrollTrigger, Lenis y OGL (Preloader).
+- Stack backend: Sitio estático (SSG) sin backend propio en este repositorio.
+- Base de datos: N/A (datos en `src/data/*.ts`).
+- Arquitectura prevista: Páginas estáticas Astro con scripts de cliente modulares por dominio (`src/scripts/home/`, `src/scripts/webgl/`, `src/scripts/gallery/`, `src/scripts/preloader/`) y carga dinámica para escenas WebGL pesadas.
+- Package manager: `npm` (en Windows PowerShell usar `npm.cmd` si la política de ejecución bloquea `npm.ps1`).
+- Comando de lint: N/A (validar mediante `typecheck` estricto y pruebas unitarias).
+- Comando de typecheck: `npm.cmd run typecheck` (`tsc --noEmit --noUnusedLocals --noUnusedParameters -p tsconfig.json`).
+- Comando de test: `npm.cmd test` (`node --test tests/*.test.mjs`).
+- Comando de build: `$env:ASTRO_TELEMETRY_DISABLED='1'; npm.cmd run build` (`astro build`).
+- Servicios externos y restricciones: Despliegue estático en Vercel; fuentes `Manrope` locales + Google Fonts (`League Spartan`, `Playfair Display`, `JetBrains Mono`); respetar `prefers-reduced-motion`, accesibilidad por teclado y no exponer el correo en plano en el HTML inicial.

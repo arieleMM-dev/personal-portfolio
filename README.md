@@ -4,9 +4,16 @@ Este paquete **no instala** automáticamente skills externas. Añade:
 
 - [AGENTS.md](AGENTS.md): reglas del proyecto y uso eficiente del contexto.
 - [selector-de-skills](.agents/skills/selector-de-skills/SKILL.md): única skill propia incluida; selecciona capacidades según la tarea.
-- [Catálogo](.agents/skills/selector-de-skills/references/catalogo.md): orientación de diseño, calidad, seguridad y ahorro de tokens.
+- [Catálogo](.agents/skills/selector-de-skills/references/catalogo.md): orientación de diseño, reconstrucción 3D, calidad, seguridad y ahorro de tokens.
 - [Ahorro de tokens](.agents/skills/selector-de-skills/references/ahorro-tokens.md): comparación investigada de Caveman, Graphify, RTK y GitNexus, límites y medición.
+- [img2three.js](.agents/skills/selector-de-skills/references/img2threejs.md): reconstrucción de objetos desde imágenes en Three.js; alcance, requisitos y límites revisados el 2026-11-17. Referencia externa, no instalada; su instalador actual no soporta Windows nativo.
 - [INSTALACION.md](INSTALACION.md): ejemplos voluntarios y comprobaciones posteriores.
+
+Para frontend, el [catálogo A.1 — Modern Web Guidance](.agents/skills/selector-de-skills/references/catalogo.md#a1-modern-web-guidance--google-chrome) incorpora la skill oficial de Google Chrome para prácticas actuales de HTML/CSS/JS, accesibilidad, rendimiento y compatibilidad. Puede complementar las skills visuales; figura como referencia, no instalada.
+
+Para pulir componentes y animaciones, el [catálogo A.2 — Emil Kowalski](.agents/skills/selector-de-skills/references/catalogo.md#a2-emil-kowalski--guía-y-colección-de-diseño) incorpora `emilkowalski/skills`, con `emil-design-eng` y opciones específicas para crear, revisar u optimizar movimiento. Incluye enlaces a sus guías y criterios de selección; no instala la colección.
+
+Para vulnerabilidades, el [catálogo B.1 — OWASP Top 10](.agents/skills/selector-de-skills/references/catalogo.md#b1-owasp-top-10-para-vulnerabilidades) identifica **`owasp-top-10` de Microsoft HVE Core**, con contenido 2025, y mantiene OWASP Playbook como alternativa basada en 2021. HVE está diseñado para Copilot; su uso directo en Codex no está verificado. Son referencias externas, no skills incluidas en este paquete.
 
 ## Instalación del paquete
 1. Copia el paquete en la **raíz** de un repositorio nuevo. Conserva la carpeta oculta `.agents` y sus subcarpetas. Si ya existen instrucciones, combina el contenido sin sobrescribirlas.

@@ -8,6 +8,7 @@ import '../styles/components/header.scss';
 import '../styles/components/hero.scss';
 import '../styles/components/about-me.scss';
 import '../styles/components/work.scss';
+import '../styles/components/project-helix.scss';
 import '../styles/components/experience.scss';
 import '../styles/components/contact.scss';
 import '../styles/components/back-to-top.scss';
@@ -75,7 +76,7 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
   <body>
     <GalleryTransition />
     <a class="skip-link" href="#main-content" data-skip-content data-i18n="common.skipContent">Saltar al contenido</a>
-    <noscript><style>.preloader, .header--sticky { display: none !important; } .header { opacity: 1; visibility: visible; } .hero__letter, .hero__subtitle, .hero__dot { opacity: 1; transform: none; }</style></noscript>
+    <noscript><style>.preloader, .header--sticky { display: none !important; } .header { opacity: 1; visibility: visible; } .hero__letter, .hero__subtitle, .hero__value, .hero__actions { opacity: 1; transform: none; }</style></noscript>
     <Preloader />
     <ScrollTracker />
     <div class="layout">
@@ -100,7 +101,7 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
       let cleanupScramble: (() => void) | undefined;
       const cleanupMotion = initMotionPreference();
 
-      initLenis({ stopped: true });
+      const scroll = initLenis({ stopped: true });
 
       const cleanupPreloader = initPreloader(() => {
         startLenis();
@@ -108,6 +109,17 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
         cleanupAudio = initHeroAudio();
         cleanupScramble = initTextScramble();
         document.documentElement.dataset.portfolioReady = 'true';
+        const anchor = document.getElementById(location.hash.slice(1));
+        const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+        if (anchor && anchor.id !== 'home' && navigation?.type === 'navigate') {
+          // Wait for native fragment scrolling, then align the section as the menu does.
+          const alignAnchor = () => requestAnimationFrame(() => {
+            if (location.hash !== `#${anchor.id}`) return;
+            scroll.scrollTo(anchor, { immediate: true, offset: parseFloat(getComputedStyle(anchor).paddingTop) || 0 });
+          });
+          if (document.readyState === 'complete') alignAnchor();
+          else window.addEventListener('load', alignAnchor, { once: true });
+        }
       });
 
       // A BFCache entry must remain resumable when the visitor presses Back.

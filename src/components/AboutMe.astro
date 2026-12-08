@@ -3,28 +3,29 @@ import { translations } from '../data/translations';
 import AboutProcess from './AboutProcess.astro';
 import SystemGlyph from './SystemGlyph.astro';
 const stages = ['api', 'logic', 'data'] as const;
+const copy = translations.es;
 ---
 <section class="about portfolio-section" id="about" data-about aria-labelledby="about-title">
   <div class="section-head" data-reveal>
     <p class="section-kicker"><span data-i18n="about.title">Sobre mí</span></p>
-    <h2 id="about-title" class="section-title" data-about-title data-i18n="about.headline">Backend con propósito.<br /><span>Software con criterio.</span></h2>
+    <h2 id="about-title" class="section-title" data-about-title data-i18n="about.headline" set:html={copy['about.headline']} />
   </div>
   <div class="about__grid">
     <div class="about__profile" data-about-text data-reveal>
-      <p class="about__intro" data-i18n="about.intro">Soy Ariel, estudiante de Ingeniería de Software. Construyo backend y lógica de negocio para convertir necesidades reales en software que funciona.</p>
-      <p class="section-copy" data-i18n="about.body">Trabajo con Node.js y TypeScript. Me interesa entender cómo encajan las piezas de un sistema complejo y profundizar en su arquitectura: responsabilidades claras, pruebas y decisiones que permitan crecer.</p>
+      <div>
+        <p class="about__intro" data-i18n="about.intro">{copy['about.intro']}</p>
+        <a class="availability" href="#contact" data-nav-link><span class="status-dot" aria-hidden="true"></span><span data-i18n="common.available">{copy['common.available']}</span><span aria-hidden="true">↗</span></a>
+      </div>
       <div class="about__facts">
         <div><span class="micro-label" data-i18n="about.focusLabel">Enfoque</span><strong data-i18n="about.focus">Backend & sistemas</strong></div>
         <div><span class="micro-label" data-i18n="about.learningLabel">Explorando</span><strong data-i18n="about.learning">Arquitectura & DevOps</strong></div>
       </div>
-      <a class="availability" href="#contact" data-nav-link><span class="status-dot" aria-hidden="true"></span><span data-i18n="common.available">Disponible para nuevos retos</span><span aria-hidden="true">↗</span></a>
     </div>
   </div>
     <div class="architecture" data-reveal data-architecture data-active-stage="api">
       <div class="architecture__navigation">
         <div class="architecture__intro">
           <h3 data-i18n="about.system">Cómo pienso un sistema</h3>
-          <p data-i18n="about.systemIntro">Conectar aplicaciones, tomar decisiones y organizar la información. Tres perspectivas de un mismo backend.</p>
         </div>
         <div class="architecture__steps" role="group" aria-label="Capas del sistema" data-i18n-aria-label="about.system">
         {stages.map((stage, i) => (

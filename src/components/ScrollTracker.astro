@@ -1,18 +1,21 @@
 ---
 import { SITE } from '../data/site';
+import { translations as labels } from '../data/translations';
 ---
 
-<nav class="scroll-tracker hidden md:block" data-scroll-tracker aria-label="Navegación de secciones" data-i18n-aria-label="nav.sections">
-  <!-- Línea de progreso eliminada -->
-  
+<nav class="scroll-tracker hidden md:block" data-scroll-tracker aria-label={labels.es['nav.sections']} data-i18n-aria-label="nav.sections">
   <ul class="scroll-tracker__nodes">
-    {SITE.nav.map((section) => (
-      <li class="scroll-tracker__node-item">
-        <a href={section.href} class="scroll-tracker__link" data-scroll-tracker-link={section.href.replace('#', '')} aria-label={`Scroll to ${section.label}`}>
-          <span class="scroll-tracker__node" aria-hidden="true"></span>
-          <span class="scroll-tracker__label text-lg font-heading" aria-hidden="true" data-scramble-label data-i18n={section.href === '#web-experiences' ? 'nav.gallery' : `nav.${section.label.toLowerCase()}`}>{section.label}</span>
-        </a>
-      </li>
-    ))}
+    {SITE.nav.map((section) => {
+      const labelKey = section.href === '#web-experiences' ? 'nav.gallery' : `nav.${section.label.toLowerCase()}`;
+      const navKey = `nav.${section.label.toLowerCase()}`;
+      return (
+        <li class="scroll-tracker__node-item">
+          <a href={section.href} class="scroll-tracker__link" data-scroll-tracker-link={section.href.replace('#', '')} aria-label={labels.es[navKey]}>
+            <span class="scroll-tracker__node" aria-hidden="true"></span>
+            <span class="scroll-tracker__label text-lg font-heading" aria-hidden="true" data-scramble-label data-i18n={labelKey}>{labels.es[labelKey]}</span>
+          </a>
+        </li>
+      );
+    })}
   </ul>
 </nav>

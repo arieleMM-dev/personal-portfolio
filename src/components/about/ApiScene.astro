@@ -18,7 +18,6 @@ import SceneIcon from './SceneIcon.astro';
     <span class="api-client-label" data-i18n="aboutScene.api.mobile">App móvil</span>
   </div>
   <div class="api-service" data-process-step="2">
-    <div class="api-service__platform"></div>
     <span class="api-service__brand" style="--tech-icon:url('/assets/technologies/nodejs.svg')"></span>
     <div class="api-service__rack">{[0,1,2].map(i => <div style={`--rack:${i}`}><span></span><span></span><i></i><i></i></div>)}</div>
     <strong data-i18n="aboutScene.api.service">Servicio backend</strong>

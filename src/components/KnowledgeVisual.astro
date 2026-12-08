@@ -7,6 +7,12 @@ const copy = translations.es;
 ---
 <div class={`knowledge-visual knowledge-visual--${kind}`} data-ambient-motion aria-hidden="true">
   {kind === 'backend' && <>
+    <div class="knowledge-endpoint">
+      <div class="knowledge-endpoint__head"><i></i><span>Node.js API</span></div>
+      <code class="knowledge-endpoint__route"><b>POST</b> /records</code>
+      <code class="knowledge-endpoint__payload">{'{'}<br />&nbsp; id: "A-01",<br />&nbsp; quantity: 3<br />{'}'}</code>
+      <div class="knowledge-endpoint__result"><span></span><code>201 Created</code></div>
+    </div>
     <div class="knowledge-phone">
       <div class="knowledge-phone__island"></div>
       <span class="knowledge-phone__label">APP / API</span>
@@ -16,13 +22,12 @@ const copy = translations.es;
         <span data-i18n="visual.product">Producto</span><b>A-01</b>
       </div>
       <div class="knowledge-phone__field"><span data-i18n="visual.quantity">Cantidad</span><b>3</b></div>
-      <div class="knowledge-phone__request"><span>POST</span> /records</div>
       <div class="knowledge-phone__submit"><span data-i18n="visual.send">Enviar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div>
       <span class="knowledge-phone__home"></span>
     </div>
     <div class="knowledge-receipt">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 12 4 4L19 6"/></svg></span>
-      <div><strong data-i18n="visual.saved">Registro guardado</strong><small>201 Created · API</small></div>
+      <div><strong data-i18n="visual.saved">Registro guardado</strong><small>201 Created</small></div>
     </div>
     <div class="knowledge-visual__foot" data-i18n="visual.backend.flow">App → backend → respuesta</div>
   </>}
@@ -42,7 +47,7 @@ const copy = translations.es;
       <span class="knowledge-module__spine"></span>
       {['interface','domain','persistence'].map((layer,i) => <div class={`knowledge-module__layer knowledge-module__layer--${i}`} style={`--layer:${i}`}>
         <SystemGlyph kind={(['client','logic','data'] as const)[i]} />
-        <div><span data-i18n={`knowledge.layer.${layer}`}>{copy[`knowledge.layer.${layer}`]}</span><i></i></div>
+        <div><span data-i18n={`knowledge.layer.${layer}`}>{copy[`knowledge.layer.${layer}`]}</span><small data-i18n={`knowledge.layer.${layer}.detail`}>{copy[`knowledge.layer.${layer}.detail`]}</small></div>
         <b></b>
       </div>)}
     </div>

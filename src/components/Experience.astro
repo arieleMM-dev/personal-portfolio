@@ -1,12 +1,13 @@
 ---
 import { jobsData } from '../data/experience';
+import { translations } from '../data/translations';
 const jobs = jobsData;
+const copy = translations.es;
 ---
 <section class="experience portfolio-section" id="experience" aria-labelledby="experience-title">
   <div class="section-head" data-reveal>
     <p class="section-kicker"><span data-i18n="experience.label">Trayectoria</span></p>
-    <h2 id="experience-title" class="section-title" data-i18n="experience.title">Una base técnica.<br /><span>Una dirección clara.</span></h2>
-    <p class="section-copy" data-i18n="experience.subtitle">De la infraestructura a la construcción de software.</p>
+    <h2 id="experience-title" class="section-title" data-i18n="experience.title" set:html={copy['experience.title']} />
   </div>
   <div class="experience__timeline" id="experience-list" data-timeline>
     <span class="experience__rail" aria-hidden="true"><span data-timeline-progress></span></span>
@@ -15,8 +16,8 @@ const jobs = jobsData;
       <div class="experience__content">
         <p class="micro-label" data-i18n="experience.educationLabel">Formación & proyectos propios</p>
         <h3 data-i18n="experience.educationTitle">Ingeniería de Software</h3>
-        <p data-i18n="experience.educationBody">Estudiante de 7mo semestre, enfocado en backend, APIs y calidad de software. Desarrollo proyectos propios mientras profundizo en arquitectura y DevOps.</p>
-        <a class="text-link" href="#work" data-nav-link><span data-i18n="experience.projectsLink">Explorar mis proyectos</span><span aria-hidden="true">↗</span></a>
+        <p data-i18n="experience.educationBody">{copy['experience.educationBody']}</p>
+        <a class="text-link" href="#work" data-nav-link><span data-i18n="experience.projectsLink">Explorar mis proyectos</span><span aria-hidden="true">→</span></a>
       </div>
     </article>
     {jobs.map(job => (

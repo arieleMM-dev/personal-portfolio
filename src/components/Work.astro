@@ -1,74 +1,78 @@
 ---
-import { projects } from '../data/work';
-import TechnologyList from './TechnologyList.astro';
-const featured = ['jirah', 'portfolio'] as const;
-const upcoming = ['pos', 'helpdesk'] as const;
+import { projects, projectOrder } from '../data/work';
+import { translations } from '../data/translations';
+import ProjectCover from './ProjectCover.astro';
+const copy = translations.es;
 ---
-<section class="work portfolio-section" id="work" aria-labelledby="work-title">
-  <div class="section-head" data-reveal>
-    <p class="section-kicker"><span data-i18n="work.label">Proyectos</span></p>
-    <h2 id="work-title" class="section-title" data-i18n="work.title">Ideas convertidas<br /><span>en software.</span></h2>
-    <p class="section-copy" data-i18n="work.subtitle">Explora lo que construí y las decisiones detrás de cada proyecto.</p>
+
+<section class="work portfolio-section" id="work" aria-labelledby="work-title" data-project-helix>
+  <div class="work__heading" data-reveal>
+    <h2 id="work-title" class="section-title" data-i18n="work.title">{copy['work.title']}</h2>
+    <button class="work__view" type="button" data-project-view hidden aria-controls="work-projects">
+      <span data-i18n="work.indexView">{copy['work.indexView']}</span>
+    </button>
   </div>
-  <div class="work__grid" id="work-grid">
-    {featured.map(id => (
-      <article class={`work__project work__project--${id}`} data-project={id}>
-        <div class="work__stage" data-project-stage>
-          <div class="work__stage-coordinates" aria-hidden="true"><span data-i18n={`work.${id}.title`}>{projects[id].displayTitle.es}</span><span>{id === 'jirah' ? 'OFFLINE ↔ ONLINE' : 'WEBGL'}</span></div>
-          <button class="work__visual" type="button" data-project-open={id} data-project-visual aria-haspopup="dialog" aria-label={`Explorar ${projects[id].displayTitle.es}`} data-i18n-aria-label={`work.${id}.open`}>
-            <div class="work__parallax" data-project-parallax>
-              <div class="work__media" data-project-media>
-                <img src={projects[id].image} alt="" class="work__image" loading="lazy" width="1440" height="900" />
-              </div>
+  <div class="work__stage-frame">
+    <ol class="work__helix" id="work-projects" data-project-stage aria-label={copy['work.title']} data-i18n-aria-label="work.title">
+      {projectOrder.map(id => {
+        const project = projects[id];
+        return (
+          <li class="work__slide" data-helix-slide data-project-id={id}>
+            <button class="work__visual" type="button" data-project-open={id} data-project-visual aria-haspopup="dialog"
+              aria-label={`${copy['work.caseStudy']}: ${project.displayTitle.es}`} data-i18n-aria-label={`work.${id}.open`}>
+              <div class="work__media" data-project-media><ProjectCover id={id} /></div>
+            </button>
+            <div class="work__slide-info">
+              <h3 data-i18n={`work.${id}.title`}>{project.displayTitle.es}</h3>
+              <p data-i18n={`work.${id}.short`}>{project.short.es}</p>
             </div>
-            <span class="work__visual-action"><span data-i18n="work.viewProject">Explorar proyecto</span><span aria-hidden="true">↗</span></span>
-          </button>
-        </div>
-        {id === 'jirah' && <div class="work__workflow" data-ambient-motion>
-          <span class="work__workflow-rail" aria-hidden="true"></span>
-          {['capture', 'local', 'sync'].map(step => <div><i aria-hidden="true"></i><span data-i18n={`work.flow.${step}`}>{step === 'capture' ? 'Registro en campo' : step === 'local' ? 'Guardado local' : 'Sincronización'}</span></div>)}
-        </div>}
-        <div class="work__project-info" data-reveal>
-          <div class="panel-meta"><span class="micro-label">{id === 'jirah' ? 'FULLSTACK · OFFLINE-FIRST' : 'CREATIVE WEB · WEBGL'}</span><span class="work__status" data-i18n="work.completed">Completado</span></div>
-          <h3 data-i18n={`work.${id}.title`}>{projects[id].title}</h3>
-          <p data-i18n={`work.${id}.short`}>{projects[id].short.es}</p>
-          {id === 'jirah' && <p class="work__location" data-i18n="work.jirah.location">Pedro Vicente Maldonado · Ecuador</p>}
-          <TechnologyList technologies={projects[id].tags} />
-          <button class="text-link" type="button" data-project-open={id} aria-haspopup="dialog"><span data-i18n="work.caseStudy">Ver proyecto</span><span aria-hidden="true">↗</span></button>
-        </div>
-      </article>
-    ))}
+          </li>
+        );
+      })}
+    </ol>
+    <div class="work__thoughts" data-project-thoughts aria-hidden="true">
+      {['contract', 'input', 'errors', 'data'].map(item => {
+        const key = `work.thought.${item}`;
+        return <p data-project-thought data-i18n={key} hidden>{copy[key]}</p>;
+      })}
+    </div>
   </div>
-  <details class="work__more" data-work-more><summary class="work__all-projects"><span data-i18n="work.allProjects">Ver todos los proyectos</span><span aria-hidden="true">↗</span></summary>
-  <div class="work__upcoming-head" data-reveal><span class="micro-label" data-i18n="work.upcoming">En el laboratorio</span><span data-i18n="work.upcomingNote">Proyectos en desarrollo</span></div>
-  <div class="work__upcoming">
-    {upcoming.map((id, i) => (
-      <article class={`work__concept work__concept--${id}`} data-reveal>
-        <div class="work__concept-diagram" aria-hidden="true"><span>{i === 0 ? '↔' : '◎'}</span><i></i><i></i><i></i></div>
-        <div>
-          <span class="micro-label" data-i18n="work.developing">En desarrollo</span>
-          <h3 data-i18n={`work.${id}.title`}>{projects[id].title}</h3>
-          <p data-i18n={`work.${id}.short`}>{projects[id].short.es}</p>
-          <TechnologyList technologies={projects[id].tags} />
-        </div>
-      </article>
-    ))}
+  <div class="work__controls" data-helix-controls>
+    <div class="work__controls-nav">
+      <button type="button" class="work__arrow" data-helix-prev aria-label={copy['work.prev']} data-i18n-aria-label="work.prev">
+        <span aria-hidden="true">←</span>
+      </button>
+      <span class="work__counter" data-helix-counter aria-live="polite">01 / {String(projectOrder.length).padStart(2, '0')}</span>
+      <button type="button" class="work__arrow" data-helix-next aria-label={copy['work.next']} data-i18n-aria-label="work.next">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <p class="work__drag-hint" data-i18n="work.dragHint">{copy['work.dragHint']}</p>
   </div>
-  </details>
+  <noscript><style>.work__visual, .work__controls { display: none; }</style></noscript>
 </section>
 
 <dialog class="work-modal" id="work-modal" aria-labelledby="modal-title" data-lenis-prevent>
   <div class="work-modal__content">
-    <div class="work-modal__top"><span class="micro-label" data-i18n="work.caseLabel">Proyecto en breve</span><button class="work-modal__close" type="button" data-modal-close aria-label="Cerrar proyecto" autofocus><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="work-modal__top"><span class="micro-label work-modal__status" id="modal-status"></span><button class="work-modal__close" type="button" data-modal-close aria-label="Cerrar proyecto" autofocus><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     <div class="work-modal__body" id="modal-body">
       <h3 class="work-modal__title" id="modal-title"></h3>
       <p class="work-modal__short" id="modal-short"></p>
-      <div class="work-modal__overview">
-        <button class="work-modal__cover" data-open-gallery type="button" aria-label="Explorar pantallas" data-i18n-aria-label="work.gallery"><img id="modal-cover" alt="" width="1440" height="900" decoding="async" /><span aria-hidden="true">↗</span></button>
-        <div><h4 class="micro-label" data-i18n="work.decisions">Mi aportación</h4><ul id="modal-bullets"></ul></div>
+      <div class="work-modal__outcome">
+        <span class="micro-label" data-i18n="work.outcomeLabel">{copy['work.outcomeLabel']}</span>
+        <p id="modal-outcome"></p>
       </div>
-      <ul class="tech-list" id="modal-tags" aria-label="Tecnologías" data-i18n-aria-label="common.technologies"></ul>
-      <button class="button-primary" id="modal-gallery-btn" data-open-gallery type="button"><span data-i18n="work.gallery">Explorar pantallas</span><span aria-hidden="true">↗</span></button>
+      <div class="work-modal__overview">
+        <button class="work-modal__cover" data-open-gallery type="button" aria-label="Explorar pantallas" data-i18n-aria-label="work.gallery"><div id="modal-cover"></div><span aria-hidden="true">↗</span></button>
+        <ul id="modal-bullets"></ul>
+      </div>
+      <div class="work-modal__footer">
+        <ul class="tech-list" id="modal-tags" aria-label="Tecnologías" data-i18n-aria-label="common.technologies"></ul>
+        <button class="work-modal__cta" type="button" data-modal-contact>
+          <span data-i18n="work.askSimilar">{copy['work.askSimilar']}</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
     </div>
     <div class="work-modal__gallery" id="modal-gallery" hidden>
       <div class="work-modal__gallery-toolbar"><button class="text-link" id="modal-gallery-back" type="button"><span aria-hidden="true">←</span><span data-i18n="work.back">Volver al resumen</span></button><span class="micro-label" id="modal-gallery-counter"></span></div>
@@ -87,6 +91,10 @@ const upcoming = ['pos', 'helpdesk'] as const;
 </dialog>
 <script>
   import { initProjectGallery } from '../scripts/home/projectGallery';
-  const destroy = initProjectGallery();
-  window.addEventListener('pagehide', event => { if (!event.persisted) destroy(); });
+  import { initProjectHelix } from '../scripts/home/projectHelix';
+  const destroyHelix = initProjectHelix();
+  const destroyGallery = initProjectGallery();
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) { destroyGallery(); destroyHelix(); }
+  });
 </script>

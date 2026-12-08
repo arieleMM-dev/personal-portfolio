@@ -44,7 +44,8 @@ export function initHome() {
   const headerSticky = document.querySelector<HTMLElement>('[data-header-sticky]');
   const heroTitle = document.querySelector<HTMLElement>('[data-hero-title]');
   const heroSubtitle = document.querySelector<HTMLElement>('[data-hero-subtitle]');
-  const heroDot = document.querySelector<HTMLElement>('[data-hero-dot]');
+  const heroValue = document.querySelector<HTMLElement>('[data-hero-value]');
+  const heroActions = document.querySelector<HTMLElement>('[data-hero-actions]');
   const letters = document.querySelectorAll<HTMLElement>('[data-hero-letter]');
   const navLinks = document.querySelectorAll<HTMLAnchorElement>('[data-nav-link]');
 
@@ -117,25 +118,19 @@ export function initHome() {
       );
     }
 
-    // The static blue-white dot follows the title introduction.
-    if (heroDot) {
+    // Value proposition and CTAs follow cleanly after the subtitle
+    const followUp = [heroValue, heroActions].filter((el): el is HTMLElement => Boolean(el));
+    if (followUp.length) {
       introTl.to(
-        heroDot,
+        followUp,
         {
           opacity: 1,
-          scale: CONFIG.hero.dotScale,
-          duration: CONFIG.hero.dotDuration,
+          y: 0,
+          duration: 0.75,
+          stagger: 0.1,
           ease: 'power2.out',
         },
-        '-=0.5',
-      );
-      introTl.to(
-        heroDot,
-        {
-          scale: 1,
-          duration: CONFIG.hero.dotElasticDuration,
-          ease: 'elastic.out(1, 0.4)',
-        },
+        '-=0.55',
       );
     }
 
@@ -233,7 +228,7 @@ function initContentAnimations(media: gsap.MatchMedia) {
     const conditions = context.conditions!;
     if (conditions.reduced) {
       gsap.set('[data-reveal]', { clearProps: 'opacity,transform' });
-      gsap.set('[data-timeline-progress], [data-project-parallax]', { clearProps: 'transform' });
+      gsap.set('[data-timeline-progress]', { clearProps: 'transform' });
       return;
     }
     // Scroll-linked rather than one-shot: the entrance also reverses on the way back.
@@ -276,16 +271,19 @@ function initBackToTop(signal: AbortSignal) {
     updateFloat();
   }
 
-  // ScrollTrigger to show/hide the button when scrolled past 100vh
+  // ScrollTrigger to show/hide the button only after the Hero (and its bottom-right control) leaves view
+  const heroSection = document.querySelector<HTMLElement>('#home');
   ScrollTrigger.create({
-    trigger: document.body,
-    start: 'top -100%',
+    trigger: heroSection ?? document.body,
+    start: heroSection ? 'bottom top' : 'top -100%',
+    end: 'max',
     onEnter: () => {
       gsap.to(btn, {
         autoAlpha: 1,
         y: 0,
-        duration: 0.6,
+        duration: 0.45,
         ease: 'power3.out',
+        overwrite: true,
         onStart: () => { btn.style.pointerEvents = 'auto'; }
       });
     },
@@ -294,8 +292,9 @@ function initBackToTop(signal: AbortSignal) {
       gsap.to(btn, {
         autoAlpha: 0,
         y: 50,
-        duration: 0.4,
+        duration: 0.3,
         ease: 'power3.in',
+        overwrite: true,
       });
     }
   });

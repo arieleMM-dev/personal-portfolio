@@ -50,7 +50,7 @@ export function initSpatialNarrative() {
         if (matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.set(letters, { '--ink': '100%' });
         else gsap.fromTo(letters, { '--ink': '0%' }, {
           '--ink': '100%', stagger: { amount: 1.4 }, duration: 0.35, ease: 'none',
-          scrollTrigger: { trigger: title, start: 'top 88%', end: 'top 38%', scrub: 0.7, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: title, start: 'top 88%', end: 'clamp(top 38%)', scrub: 0.7, invalidateOnRefresh: true },
         });
       });
     });
@@ -73,12 +73,6 @@ export function initSpatialNarrative() {
     });
     gsap.to('.hero__content', { y: -55, opacity: 0, ease: 'none',
       scrollTrigger: { trigger: '#home', start: 'top -8%', end: 'bottom 35%', scrub: 0.8 },
-    });
-    document.querySelectorAll<HTMLElement>('[data-project-stage]').forEach(stage => {
-      gsap.fromTo(stage.querySelector('[data-project-parallax]'), { clipPath: 'inset(47% 0 47% 0 round 20px)', scale: 1.06, y: 35 }, {
-        clipPath: 'inset(0% 0 0% 0 round 20px)', scale: 1, y: 0, ease: 'none',
-        scrollTrigger: { trigger: stage, start: 'top 92%', end: 'top 34%', scrub: 0.85, invalidateOnRefresh: true },
-      });
     });
     document.querySelectorAll<HTMLElement>('.experience__item').forEach(item => {
       ScrollTrigger.create({ trigger: item, start: 'top 60%', end: 'bottom 40%', toggleClass: 'is-current' });

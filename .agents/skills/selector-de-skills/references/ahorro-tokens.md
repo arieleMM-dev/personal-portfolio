@@ -55,6 +55,8 @@ Elegir un sistema de grafo primero. Añadir un segundo solo si resuelve una nece
 
 ## 6. Contexto eficiente sin instalaciones
 
+Para reconstrucción 3D, [img2threejs](img2threejs.md) puede evitar trabajo repetido mediante scripts y estado local. Es una capacidad especializada: su [análisis de costes](https://github.com/img2threejs/img2threejs/blob/main/docs/TOKEN_COST.md), revisado el 2026-11-17, presenta estimaciones, no un benchmark medido. No activarla para ahorrar tokens en tareas ajenas a 3D ni sumar su supuesto ahorro al de otras herramientas.
+
 - Localiza nombres con `rg --files -g ...` y símbolos con `rg -n -g ...`; limita carpetas y abre después los fragmentos pertinentes. En PowerShell, usa `Select-String` si `rg` no está disponible.
 - No vuelques archivos completos por rutina. Si una salida se trunca o no resuelve la pregunta, afina o amplía la lectura; truncar no constituye una búsqueda completa.
 - Carga una referencia o sección cuando cambie la decisión. Evita copiar catálogos y manuales completos en `AGENTS.md` o en la descripción de una skill.

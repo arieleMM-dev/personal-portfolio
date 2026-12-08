@@ -1,8 +1,10 @@
 ---
 import { SITE } from '../data/site';
+import { translations } from '../data/translations';
 
 const { nameHero, subtitle } = SITE;
 const letters = nameHero.split('');
+const copy = translations.es;
 ---
 
 <section class="hero" id="home" data-hero>
@@ -21,15 +23,24 @@ const letters = nameHero.split('');
       }
     </h1>
     <p class="hero__subtitle" data-hero-subtitle>
-      <span class="hero__subtitle-text text-sm md:text-base lg:text-lg font-bold tracking-[0.3em] uppercase font-heading" data-hero-subtitle-text data-i18n="hero.subtitle">{subtitle}</span>
-      <span class="hero__dot" data-hero-dot aria-hidden="true">&bull;</span>
+      <span class="hero__subtitle-text text-sm md:text-base lg:text-lg font-bold tracking-[0.28em] uppercase font-heading" data-hero-subtitle-text data-i18n="hero.subtitle">{copy['hero.subtitle'] ?? subtitle}</span>
     </p>
+    <p class="hero__value" data-hero-value data-i18n="hero.value">{copy['hero.value']}</p>
+    <div class="hero__actions" data-hero-actions>
+      <a href="#contact" class="hero__cta hero__cta--primary" data-nav-link>
+        <span data-i18n="contact.cta">{copy['contact.cta']}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a href="#work" class="hero__cta hero__cta--ghost" data-nav-link>
+        <span data-i18n="work.indexView">{copy['work.indexView']}</span>
+      </a>
+    </div>
   </div>
   <p class="hero__scroll-cue" data-hero-scroll-cue>
     <svg width="12" height="18" viewBox="0 0 12 18" fill="none" aria-hidden="true">
       <path d="M6 1v14m-4-4 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
-    <span><span lang="en">Scroll to explore</span><span aria-hidden="true"> | </span><span lang="es">Desliza para explorar</span></span>
+    <span data-i18n="hero.scrollCue">{copy['hero.scrollCue']}</span>
   </p>
   <div class="hero__controls">
   <button class="hero__motion" type="button" data-motion-toggle aria-label="Pausar ambiente" aria-pressed="false">

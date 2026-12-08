@@ -3,18 +3,17 @@ import { SITE } from '../data/site';
 import { translations as labels } from '../data/translations';
 
 const { nav, nameShort } = SITE;
-
 ---
 
 <header class="header px-4 sm:px-8 md:px-16 lg:px-24" data-header>
   <a href="#home" class="header__brand text-3xl font-bold uppercase tracking-widest font-heading" data-nav-link>{nameShort}</a>
 
-  <nav aria-label="Principal" class="header__nav-wrapper">
+  <nav aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main" class="header__nav-wrapper">
     <ul class="header__nav">
       {
         nav.map((item) => (
           <li>
-            <a href={item.href} class="header__nav-link text-base lg:text-lg" data-nav-link data-nav-section={item.href.slice(1)} aria-label={labels.es[`nav.${item.label.toLowerCase()}`]} data-i18n-aria-label={`nav.${item.label.toLowerCase()}`}>
+            <a href={item.href} class:list={['header__nav-link text-base lg:text-lg', { 'header__nav-link--cta': item.href === '#contact' }]} data-nav-link data-nav-section={item.href.slice(1)} aria-label={labels.es[`nav.${item.label.toLowerCase()}`]} data-i18n-aria-label={`nav.${item.label.toLowerCase()}`}>
               <span class="nav-text" data-scramble-label data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
             </a>
           </li>
@@ -23,20 +22,27 @@ const { nav, nameShort } = SITE;
     </ul>
   </nav>
 
-  <button class="header__lang-toggle" data-lang-toggle aria-label="Toggle language">
-    <span class="header__lang-text is-active" data-lang="en">EN</span>
-    <span class="header__lang-sep">|</span>
-    <span class="header__lang-text" data-lang="es">ES</span>
-  </button>
+  <div class="header__actions">
+    <button type="button" class="header__lang-toggle" data-lang-toggle aria-label="Cambiar a inglés">
+      <span class="header__lang-text is-active" data-lang="en">EN</span>
+      <span class="header__lang-sep">|</span>
+      <span class="header__lang-text" data-lang="es">ES</span>
+    </button>
+    <button type="button" class="header__menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label={labels.es['nav.menuOpen']} data-i18n-aria-label="nav.menuOpen">
+      <span class="header__menu-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
 </header>
 
 <header class="header header--sticky px-4 sm:px-8 md:px-16 lg:px-24" data-header-sticky aria-hidden="true" inert>
-  <nav aria-label="Principal fijo" class="header__nav-wrapper">
+  <a href="#home" class="header__brand header__brand--sticky font-bold uppercase tracking-widest font-heading" data-nav-link>{nameShort}</a>
+
+  <nav aria-label={labels.es['nav.mainSticky']} data-i18n-aria-label="nav.mainSticky" class="header__nav-wrapper">
     <ul class="header__nav">
       {
         nav.map((item) => (
           <li>
-            <a href={item.href} class="header__nav-link text-base lg:text-lg" data-nav-link data-nav-section={item.href.slice(1)} aria-label={labels.es[`nav.${item.label.toLowerCase()}`]} data-i18n-aria-label={`nav.${item.label.toLowerCase()}`}>
+            <a href={item.href} class:list={['header__nav-link text-base lg:text-lg', { 'header__nav-link--cta': item.href === '#contact' }]} data-nav-link data-nav-section={item.href.slice(1)} aria-label={labels.es[`nav.${item.label.toLowerCase()}`]} data-i18n-aria-label={`nav.${item.label.toLowerCase()}`}>
               <span class="nav-text" data-scramble-label data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
             </a>
           </li>
@@ -45,12 +51,49 @@ const { nav, nameShort } = SITE;
     </ul>
   </nav>
 
-  <button class="header__lang-toggle" data-lang-toggle aria-label="Toggle language">
-    <span class="header__lang-text is-active" data-lang="en">EN</span>
-    <span class="header__lang-sep">|</span>
-    <span class="header__lang-text" data-lang="es">ES</span>
-  </button>
+  <div class="header__actions">
+    <button type="button" class="header__lang-toggle" data-lang-toggle aria-label="Cambiar a inglés">
+      <span class="header__lang-text is-active" data-lang="en">EN</span>
+      <span class="header__lang-sep">|</span>
+      <span class="header__lang-text" data-lang="es">ES</span>
+    </button>
+    <button type="button" class="header__menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label={labels.es['nav.menuOpen']} data-i18n-aria-label="nav.menuOpen">
+      <span class="header__menu-bars" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
 </header>
+
+<div class="mobile-drawer" id="mobile-nav-drawer" data-mobile-drawer role="dialog" aria-modal="true" aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main" hidden>
+  <div class="mobile-drawer__backdrop" data-drawer-close></div>
+  <div class="mobile-drawer__panel">
+    <div class="mobile-drawer__top">
+      <span class="mobile-drawer__brand font-heading">{nameShort}</span>
+      <button type="button" class="mobile-drawer__close" data-drawer-close aria-label={labels.es['nav.menuClose']} data-i18n-aria-label="nav.menuClose">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <nav aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main">
+      <ul class="mobile-drawer__list">
+        {
+          nav.map((item, idx) => (
+            <li>
+              <a href={item.href} class="mobile-drawer__link" data-nav-link data-drawer-link data-nav-section={item.href.slice(1)}>
+                <span class="mobile-drawer__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                <span data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mobile-drawer__footer">
+      <a href="#contact" class="hero__cta hero__cta--primary mobile-drawer__cta" data-nav-link data-drawer-link>
+        <span data-i18n="contact.cta">{labels.es['contact.cta']}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</div>
 
 <script>
   import { translations } from '../data/translations';
@@ -59,20 +102,19 @@ const { nav, nameShort } = SITE;
   const LANG_STORAGE_KEY = 'portfolio-lang';
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]');
   const stickyHeader = document.querySelector<HTMLElement>('[data-header-sticky]');
-  // Menus can wrap differently with viewport size, zoom and locale.
   const headerSize = new ResizeObserver(() => {
     if (stickyHeader) document.documentElement.style.setProperty('--header-clearance', `${stickyHeader.offsetHeight + 24}px`);
   });
   if (stickyHeader) headerSize.observe(stickyHeader);
   window.addEventListener('pagehide', event => { if (!event.persisted) headerSize.disconnect(); });
-  
+
   let savedLang: Language = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
   try {
     const stored = localStorage.getItem(LANG_STORAGE_KEY);
     if (stored === 'es' || stored === 'en') savedLang = stored;
   } catch { /* Browser language remains usable when storage is unavailable. */ }
   document.documentElement.setAttribute('lang', savedLang);
-  
+
   function updateTranslations(lang: Language) {
     const dict = { ...translations[lang] };
     Object.entries(projects).forEach(([id, project]) => {
@@ -83,7 +125,6 @@ const { nav, nameShort } = SITE;
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (key && dict[key]) {
-        // Use innerHTML to support span highlighting like in About Me
         el.innerHTML = dict[key];
       }
     });
@@ -115,11 +156,10 @@ const { nav, nameShort } = SITE;
       });
     });
   }
-  
+
   updateToggleUI(savedLang);
   updateTranslations(savedLang);
 
-  // The other area can change locale while this document is in the back/forward cache.
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
     try {
@@ -136,12 +176,51 @@ const { nav, nameShort } = SITE;
     toggle.addEventListener('click', () => {
       const currentLang = document.documentElement.getAttribute('lang') || 'en';
       const newLang: Language = currentLang === 'en' ? 'es' : 'en';
-      
+
       document.documentElement.setAttribute('lang', newLang);
       try { localStorage.setItem(LANG_STORAGE_KEY, newLang); } catch { /* Language switching must still work. */ }
       updateToggleUI(newLang);
       updateTranslations(newLang);
       document.dispatchEvent(new CustomEvent('portfolio:language-change'));
     });
+  });
+
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+  const menuButtons = document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]');
+  let drawerTrigger: HTMLButtonElement | null = null;
+  let prevBodyOverflow = '';
+
+  function setDrawerOpen(open: boolean) {
+    if (!drawer) return;
+    drawer.hidden = !open;
+    drawer.dataset.open = String(open);
+    menuButtons.forEach(btn => btn.setAttribute('aria-expanded', String(open)));
+    if (open) {
+      prevBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      drawer.querySelector<HTMLElement>('[data-drawer-close]')?.focus({ preventScroll: true });
+    } else {
+      document.body.style.overflow = prevBodyOverflow;
+      drawerTrigger?.focus({ preventScroll: true });
+      drawerTrigger = null;
+    }
+  }
+
+  menuButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isOpen = drawer ? !drawer.hidden : false;
+      drawerTrigger = btn;
+      setDrawerOpen(!isOpen);
+    });
+  });
+  drawer?.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach(el => {
+    el.addEventListener('click', () => setDrawerOpen(false));
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && drawer && !drawer.hidden) setDrawerOpen(false);
+  });
+  const desktopMq = matchMedia('(min-width: 1025px)');
+  desktopMq.addEventListener('change', event => {
+    if (event.matches && drawer && !drawer.hidden) setDrawerOpen(false);
   });
 </script>

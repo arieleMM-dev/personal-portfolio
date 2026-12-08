@@ -1,0 +1,24 @@
+---
+import { projects, type Project, type ProjectId } from '../data/work';
+interface Props { id: ProjectId }
+const { id } = Astro.props;
+const project: Project = projects[id];
+---
+<div class:list={['project-cover', `project-cover--${id}`]} data-cover-content aria-hidden="true">
+  {project.image ? (
+    <img class="project-cover__image" src={project.image} alt="" loading="lazy" decoding="async" />
+  ) : (
+    <div class="project-cover__art">
+      {id === 'pos' && <div class="cover-stock"><i></i><i></i><i></i><i></i><i></i><i></i></div>}
+      {id === 'security' && <div class="cover-model">
+        {Array.from({length: 49}, (_, index) => <i class:list={[{ 'is-lit': [3,9,10,11,15,16,17,18,19,21,22,23,25,26,27,29,30,31,32,33,37,38,39,45].includes(index) }]}></i>)}
+      </div>}
+      {id === 'terminal' && <div class="cover-terminal"><span>PS &gt; <i></i></span></div>}
+      {id === 'helpdesk' && <div class="cover-tickets"><i></i><i></i><i></i></div>}
+    </div>
+  )}
+  <div class="project-cover__title">
+    <span data-i18n={`work.${id}.title`}>{project.displayTitle.es}</span>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 18 18 6M8 6h10v10" /></svg>
+  </div>
+</div>

@@ -8,9 +8,8 @@ const copy = translations.es;
 <section class="expertise portfolio-section" id="expertise" data-expertise aria-labelledby="expertise-title">
   <div class="expertise__heading">
     <div class="section-head" data-reveal>
-      <p class="section-kicker"><span data-i18n="expertise.label">Conocimientos</span></p>
-      <h2 id="expertise-title" class="section-title" data-i18n="expertise.title">Las piezas detrás<br /><span>de cada solución.</span></h2>
-      <p class="section-copy" data-i18n="expertise.subtitle">Tecnologías que he usado en proyectos y en las que sigo profundizando.</p>
+      <h2 id="expertise-title" class="section-title" data-i18n="expertise.title">{copy['expertise.title']}</h2>
+      <p class="section-copy" data-i18n="expertise.subtitle">{copy['expertise.subtitle']}</p>
     </div>
     <button class="knowledge-sculpture" type="button" data-particle-morph aria-label={copy['process.transform']} data-i18n-aria-label="process.transform">
       <canvas aria-hidden="true"></canvas><span class="knowledge-sculpture__fallback" aria-hidden="true">{ }</span>
@@ -26,8 +25,13 @@ const copy = translations.es;
         <div class="skill-panel__body" id={`skill-body-${i}`} role="region" aria-labelledby={`skill-trigger-${i}`} hidden={i !== 0}>
           <div class="skill-panel__copy">
             <p data-i18n={col.descKey}>{copy[col.descKey]}</p>
+            <ul class="skill-panel__capabilities">
+              {['first', 'second', 'third'].map(item => {
+                const key = `expertise.col${i + 1}.${item}`;
+                return <li><span data-i18n={key}>{copy[key]}</span></li>;
+              })}
+            </ul>
             <TechnologyList technologies={col.techs} />
-            <p class="skill-panel__principle" data-i18n={`system.principle${i}`}>{copy[`system.principle${i}`]}</p>
           </div>
           <KnowledgeVisual kind={(['backend','testing','architecture'] as const)[i]} />
         </div>

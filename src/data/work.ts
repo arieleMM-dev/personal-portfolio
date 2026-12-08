@@ -4,9 +4,10 @@ export interface GalleryItem { image: string; description: LocalizedText }
 export interface Project {
   title: string;
   displayTitle: LocalizedText;
-  status: 'Completado' | 'En desarrollo';
-  image: string;
+  status: 'ready' | 'validation' | 'developing' | 'concept' | 'academic';
+  image?: string;
   short: LocalizedText;
+  outcome: LocalizedText;
   bullets: Record<Language, string[]>;
   gallery: GalleryItem[];
   tags: string[];
@@ -15,11 +16,15 @@ export interface Project {
 export const projects = {
   "jirah": {
     "title": "Plataforma de Gestión Agrícola - Finca Jirah",
-    "status": "Completado",
+    "status": "validation",
     "image": "/assets/jirah/dashboard.jpg",
     "short": {
-      "es": "Software desarrollado para Finca Jirah, una finca real en Pedro Vicente Maldonado, Ecuador. Una plataforma fullstack offline-first para registrar y conectar su producción agrícola.",
-      "en": "Software developed for Finca Jirah, a real farm in Pedro Vicente Maldonado, Ecuador. An offline-first fullstack platform to record and connect its agricultural production."
+      "es": "Registro de cosechas sin conexión para Finca Jirah, en Pedro Vicente Maldonado, Ecuador.",
+      "en": "Offline harvest records for Finca Jirah in Pedro Vicente Maldonado, Ecuador."
+    },
+    "outcome": {
+      "es": "Permite registrar pesaje, clasificación y personal en zonas sin señal, sincronizando datos al recuperar conexión.",
+      "en": "Enables field teams to log harvests, grading and staff with zero signal and sync cleanly once back online."
     },
     "bullets": {
       "es": [
@@ -99,11 +104,15 @@ export const projects = {
   },
   "portfolio": {
     "title": "Portafolio Web Cinemático",
-    "status": "Completado",
+    "status": "ready",
     "image": "/assets/portfolio/hero-refresh.jpg",
     "short": {
-      "es": "Desarrollo de portafolio interactivo priorizando rendimiento, animaciones avanzadas y código modular.",
-      "en": "Interactive portfolio development prioritizing performance, advanced animations, and modular code."
+      "es": "El portafolio que estás recorriendo: un océano interactivo construido para la web.",
+      "en": "The portfolio you're exploring: an interactive ocean built for the web."
+    },
+    "outcome": {
+      "es": "Combina rendimiento estático en Astro con escenas Three.js modulares, accesibilidad completa y arquitectura bilingüe.",
+      "en": "Pairs Astro static delivery with modular Three.js scenes, full accessibility and seamless bilingual architecture."
     },
     "bullets": {
       "es": [
@@ -167,22 +176,26 @@ export const projects = {
   },
   "pos": {
     "title": "POS & Inventario Multi-Sucursal",
-    "status": "En desarrollo",
-    "image": "/assets/desarrollo/desarrollo.png",
+    "status": "developing",
     "short": {
-      "es": "Sistema de punto de venta en tiempo real con WebSockets. Gestión de concurrencia de stock y sincronización distribuida entre múltiples sucursales.",
-      "en": "Real-time point of sale system with WebSockets. Stock concurrency management and distributed synchronization across multiple branches."
+      "es": "Ventas, stock y movimientos entre sucursales en un solo sistema.",
+      "en": "Sales, stock and transfers between branches in one system."
+    },
+    "outcome": {
+      "es": "Centraliza existencias y permisos por punto de venta para evitar desfaces de inventario entre locales.",
+      "en": "Centralizes stock and role permissions across branches to prevent inventory drift between locations."
     },
     "bullets": {
-      "es": [],
-      "en": []
+      "es": ["Inventario y permisos por sucursal.", "Actualizaciones mediante Socket.IO."],
+      "en": ["Inventory and permissions by branch.", "Updates through Socket.IO."]
     },
     "gallery": [],
     "tags": [
       "WebSockets",
       "Node.js",
       "Redis",
-      "React"
+      "Next.js",
+      "PostgreSQL"
     ],
     "displayTitle": {
       "es": "POS multi-sucursal",
@@ -191,15 +204,18 @@ export const projects = {
   },
   "helpdesk": {
     "title": "Mesa de Ayuda & SLA Automático",
-    "status": "En desarrollo",
-    "image": "/assets/desarrollo/desarrollo.png",
+    "status": "concept",
     "short": {
-      "es": "Plataforma de ticketing con máquinas de estado. Temporizadores en segundo plano para el cumplimiento de Acuerdos de Nivel de Servicio (SLA) y flujos de escalamiento automático.",
-      "en": "Ticketing platform with state machines. Background timers for Service Level Agreement (SLA) compliance and automated escalation flows."
+      "es": "Diseño de una mesa de ayuda para asignar solicitudes y controlar sus plazos de respuesta.",
+      "en": "A help desk design for assigning requests and tracking response deadlines."
+    },
+    "outcome": {
+      "es": "Define estados claros y reglas automáticas de escalamiento para que ningún ticket venza sin atención.",
+      "en": "Establishes clear ticket states and automated escalation rules so requests never slip past SLA targets."
     },
     "bullets": {
-      "es": [],
-      "en": []
+      "es": ["Diseño del ciclo de un ticket, desde apertura hasta cierre.", "Reglas propuestas para avisos y escalamiento por vencimiento."],
+      "en": ["Ticket lifecycle design, from opening to closure.", "Proposed rules for deadline alerts and escalation."]
     },
     "gallery": [],
     "tags": [
@@ -212,6 +228,49 @@ export const projects = {
       "es": "Mesa de ayuda & SLA",
       "en": "Help desk & SLA"
     }
-  }
+  },
+  security: {
+    title: 'Modelo de seguridad',
+    displayTitle: { es: 'Modelo de seguridad', en: 'Security model' },
+    status: 'academic',
+    short: {
+      es: 'Herramienta local que clasifica posibles problemas de seguridad en código de microservicios.',
+      en: 'A local tool that classifies potential security issues in microservice code.',
+    },
+    outcome: {
+      es: 'Automatiza la detección temprana de patrones riesgosos y entrega informes legibles para auditoría local.',
+      en: 'Automates early detection of risky code patterns with structured HTML and JSON audit reports.',
+    },
+    bullets: {
+      es: ['Clasificación multietiqueta entrenada con SEMMA.', 'Informes HTML y JSON para revisar los hallazgos.'],
+      en: ['Multi-label classification trained with SEMMA.', 'HTML and JSON reports for reviewing findings.'],
+    },
+    gallery: [],
+    tags: ['Python', 'SEMMA', 'OWASP'],
+  },
+  terminal: {
+    title: 'MMaeTerm',
+    displayTitle: { es: 'MMaeTerm', en: 'MMaeTerm' },
+    status: 'developing',
+    short: {
+      es: 'Terminal nativa en Rust para trabajar con PowerShell y CMD en Windows.',
+      en: 'A native Rust terminal for PowerShell and CMD on Windows.',
+    },
+    outcome: {
+      es: 'Ofrece sesiones independientes por pestaña con interacción nativa ConPTY y bajo consumo de recursos.',
+      en: 'Delivers isolated tabbed shell sessions with native ConPTY integration and lightweight performance.',
+    },
+    bullets: {
+      es: ['Cada pestaña mantiene su sesión e historial.', 'ConPTY y un analizador VT para la interacción con el shell.'],
+      en: ['Each tab retains its own session and history.', 'ConPTY and a VT parser handle shell interaction.'],
+    },
+    gallery: [],
+    tags: ['Rust', 'ConPTY', 'Windows'],
+  },
 } satisfies Record<string, Project>;
 
+export type ProjectId = keyof typeof projects;
+
+export const projectOrder: ProjectId[] = [
+  'jirah', 'pos', 'portfolio', 'security', 'terminal', 'helpdesk',
+];

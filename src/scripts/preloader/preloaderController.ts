@@ -2,11 +2,11 @@ import gsap from 'gsap';
 import { PreloaderWebGL } from './preloaderWebGL';
 import { isAmbientPaused } from '../motion';
 
-const COUNTER_DURATION = 6;
-const PHRASE_HOLD = 5.5;
-const PHRASE_FADE_IN = 1.2;
-const PHRASE_FADE_OUT = 1.2;
-const PRELOADER_FADE = 0.6;
+const COUNTER_DURATION = 1.45;
+const PHRASE_HOLD = 1.1;
+const PHRASE_FADE_IN = 0.45;
+const PHRASE_FADE_OUT = 0.4;
+const PRELOADER_FADE = 0.4;
 
 /**
  * Candle-flame glow — chaotic, unpredictable intensity fluctuation via GSAP.
@@ -127,11 +127,11 @@ export function initPreloader(onComplete: () => void) {
   }
   document.querySelector('[data-skip-content]')?.addEventListener('click', () => tl.progress(1), { signal: events.signal });
 
-  // ── Phase 1: 6s counter with marquee cylinder ──
+  // ── Phase 1: fast counter with marquee cylinder ──
   tl.to(counterState, {
     value: 100,
     duration: COUNTER_DURATION,
-    ease: 'power2.inOut',
+    ease: 'power3.inOut',
     onUpdate: () => {
       const pct = Math.round(counterState.value);
       counter.textContent = `${pct}%`;
@@ -139,8 +139,8 @@ export function initPreloader(onComplete: () => void) {
         progressBar.style.transform = `scaleX(${counterState.value / 100})`;
       }
 
-      // Trigger staggered row fade at 98%
-      if (pct >= 98 && !fadeTriggered) {
+      // Trigger staggered row fade at 90%
+      if (pct >= 90 && !fadeTriggered) {
         fadeTriggered = true;
         webgl.fadeOutRows();
       }
@@ -150,7 +150,7 @@ export function initPreloader(onComplete: () => void) {
   // ── Phase 2: Fade out the counter/bar UI ──
   tl.to(uiWrap, {
     autoAlpha: 0,
-    duration: 0.5,
+    duration: 0.25,
     ease: 'power2.inOut',
   });
 
