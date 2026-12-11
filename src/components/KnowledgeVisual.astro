@@ -8,39 +8,35 @@ const copy = translations.es;
 <div class={`knowledge-visual knowledge-visual--${kind}`} data-ambient-motion aria-hidden="true">
   {kind === 'backend' && <>
     <div class="knowledge-endpoint">
-      <div class="knowledge-endpoint__head"><i></i><span>Node.js API</span></div>
-      <code class="knowledge-endpoint__route"><b>POST</b> /records</code>
-      <code class="knowledge-endpoint__payload">{'{'}<br />&nbsp; id: "A-01",<br />&nbsp; quantity: 3<br />{'}'}</code>
-      <div class="knowledge-endpoint__result"><span></span><code>201 Created</code></div>
+      <div class="knowledge-endpoint__head"><i></i><span>API Request</span></div>
+      <code class="knowledge-endpoint__route"><b>POST</b> /api/v1/sales</code>
+      <code class="knowledge-endpoint__payload">Authorization: Bearer<br />Idempotency-Key: k9a2<br />{'{'} sku: "A-01", qty: 3 {'}'}</code>
+      <div class="knowledge-endpoint__result"><span></span><code>201 Created · 18ms</code></div>
     </div>
-    <div class="knowledge-phone">
-      <div class="knowledge-phone__island"></div>
-      <span class="knowledge-phone__label">APP / API</span>
-      <strong data-i18n="visual.newRecord">Nuevo registro</strong>
-      <div class="knowledge-phone__record">
-        <span class="knowledge-phone__symbol" style="--tech-icon:url('/assets/technologies/api.svg')"></span>
-        <span data-i18n="visual.product">Producto</span><b>A-01</b>
-      </div>
-      <div class="knowledge-phone__field"><span data-i18n="visual.quantity">Cantidad</span><b>3</b></div>
-      <div class="knowledge-phone__submit"><span data-i18n="visual.send">Enviar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></div>
-      <span class="knowledge-phone__home"></span>
+    <div class="knowledge-pipeline">
+      <span class="knowledge-pipeline__label">MIDDLEWARE · NODE.JS / TS</span>
+      <strong data-i18n="visual.newRecord">Flujo de petición</strong>
+      <div class="knowledge-pipeline__step"><i>01</i><span data-i18n="visual.pipeAuth">Auth JWT + Permisos RBAC</span><b>OK</b></div>
+      <div class="knowledge-pipeline__step"><i>02</i><span data-i18n="visual.pipeSchema">Validación de esquema</span><b>OK</b></div>
+      <div class="knowledge-pipeline__step"><i>03</i><span data-i18n="visual.pipeIdem">Control de idempotencia</span><b>OK</b></div>
+      <div class="knowledge-pipeline__step"><i>04</i><span data-i18n="visual.pipeTx">Transacción atómica SQL</span><b>TX</b></div>
     </div>
     <div class="knowledge-receipt">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 12 4 4L19 6"/></svg></span>
-      <div><strong data-i18n="visual.saved">Registro guardado</strong><small>201 Created</small></div>
+      <div><strong data-i18n="visual.saved">Errores centralizados</strong><small>400 · 401 · 403 · 409</small></div>
     </div>
-    <div class="knowledge-visual__foot" data-i18n="visual.backend.flow">App → backend → respuesta</div>
+    <div class="knowledge-visual__foot" data-i18n="visual.backend.flow">Auth → validación → transacción → respuesta</div>
   </>}
   {kind === 'testing' && <>
     <div class="knowledge-validation">
-      <div class="knowledge-validation__bar"><i></i><i></i><i></i><span>records · tests</span></div>
-      <div class="knowledge-validation__heading"><span class="knowledge-validation__symbol" style="--tech-icon:url('/assets/technologies/vitest.svg')"></span><strong data-i18n="knowledge.testing.cases">Comprobar cada caso</strong></div>
-      <code class="knowledge-validation__record"><span>{'{'}</span><br />&nbsp; id: <b>"A-01"</b>,<br />&nbsp; quantity: <b>3</b><br /><span>{'}'}</span></code>
+      <div class="knowledge-validation__bar"><i></i><i></i><i></i><span>vitest · prisma migrate</span></div>
+      <div class="knowledge-validation__heading"><span class="knowledge-validation__symbol" style="--tech-icon:url('/assets/technologies/vitest.svg')"></span><strong data-i18n="knowledge.testing.cases">Pruebas automatizadas</strong></div>
+      <code class="knowledge-validation__record"><span>$</span> prisma migrate deploy<br /><span>$</span> vitest run <b>--coverage</b></code>
       <div class="knowledge-validation__checks">
         {['valid','invalid','edge'].map((check,i) => <div style={`--check:${i}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 12 4 4L19 6"/></svg><span data-i18n={`knowledge.testing.${check}`}>{copy[`knowledge.testing.${check}`]}</span></div>)}
       </div>
     </div>
-    <div class="knowledge-visual__foot" data-i18n="visual.verified">Comportamiento verificado</div>
+    <div class="knowledge-visual__foot" data-i18n="visual.verified">Pruebas unitarias, HTTP y E2E</div>
   </>}
   {kind === 'architecture' && <>
     <div class="knowledge-module">
@@ -51,6 +47,6 @@ const copy = translations.es;
         <b></b>
       </div>)}
     </div>
-    <div class="knowledge-visual__foot" data-i18n="knowledge.architecture.boundaries">Responsabilidades y límites claros</div>
+    <div class="knowledge-visual__foot" data-i18n="knowledge.architecture.boundaries">Docker · GitHub Actions · Documentación</div>
   </>}
 </div>

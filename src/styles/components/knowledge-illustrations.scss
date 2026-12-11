@@ -46,32 +46,36 @@
 .knowledge-endpoint__route b { color: #7ddcff; }
 .knowledge-endpoint__payload { padding: .55rem .5rem; border-radius: 7px; border: 1px solid rgba(138, 192, 228, 0.12); background: #060d16; color: #b5d2e6; }
 .knowledge-endpoint__result { margin-top: .65rem; font: clamp(.48rem, .8vw, .65rem) $font-mono; color: #9df0d8; }
-.knowledge-phone {
+.knowledge-pipeline {
   position: absolute;
-  top: 64px;
+  top: 76px;
   right: 1%;
-  width: clamp(122px, 46%, 186px);
-  height: 303px;
-  padding: 28px clamp(8px, 1.1vw, 15px) 20px;
-  line-height: 1.4;
-  border: 4px solid #233a4f;
-  border-radius: 25px;
-  background: linear-gradient(180deg, #101c2b, #0c1521);
+  width: clamp(160px, 50%, 222px);
+  padding: 1.05rem 0.95rem 1rem;
+  border: 1px solid rgba(125, 220, 255, 0.24);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #101d2d, #0b1420);
   box-shadow: 0 24px 40px -16px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(208, 238, 255, 0.08);
   animation: knowledge-object-drift 8s ease-in-out infinite;
 }
-.knowledge-phone__island { position: absolute; left: 30%; right: 30%; top: 9px; height: 6px; border-radius: 6px; background: #22384c; }
-.knowledge-phone__label { font: .5rem $font-mono; color: #7ca7c4; }
-.knowledge-phone > strong { display: block; margin-top: .4rem; font-size: .9375rem; font-weight: 600; line-height: 1.2; color: #edf5fc; }
-.knowledge-phone__record { display: grid; grid-template-columns: 30px 1fr; gap: .3rem .55rem; align-items: center; padding: .65rem; margin-top: .75rem; background: rgba(125, 220, 255, 0.08); border: 1px solid rgba(125, 220, 255, 0.16); border-radius: 10px; }
-.knowledge-phone__symbol { grid-row: 1 / 3; width: 26px; height: 28px; background: #7ddcff; mask: var(--tech-icon) center/contain no-repeat; -webkit-mask: var(--tech-icon) center/contain no-repeat; }
-.knowledge-phone__record > span:not(.knowledge-phone__symbol) { font-size: .5625rem; color: #8eaac2; }
-.knowledge-phone__record > b { font-size: .8125rem; font-weight: 600; color: #edf5fc; }
-.knowledge-phone__field { display: flex; align-items: center; justify-content: space-between; padding-block: .65rem; border-bottom: 1px solid rgba(138, 192, 228, 0.15); color: var(--visual-secondary); font-size: .6875rem; }
-.knowledge-phone__field > b { font-size: 1rem; font-weight: 600; color: #8adfff; }
-.knowledge-phone__submit { display: flex; align-items: center; justify-content: space-between; background: #8adfff; color: #051322; font-weight: 600; border-radius: 8px; padding: .6rem .7rem; margin-top: .8rem; font-size: .6875rem; }
-.knowledge-phone__submit > svg { width: 15px; height: 15px; }
-.knowledge-phone__home { position: absolute; bottom: 8px; width: 30%; height: 3px; left: 35%; border-radius: 4px; background: #314b61; }
+.knowledge-pipeline__label { display: block; font: .48rem $font-mono; letter-spacing: .06em; color: #7ca7c4; }
+.knowledge-pipeline > strong { display: block; margin: .35rem 0 .75rem; font-size: .875rem; font-weight: 600; line-height: 1.2; color: #edf5fc; }
+.knowledge-pipeline__step {
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  align-items: center;
+  gap: .45rem;
+  padding: .48rem .55rem;
+  margin-top: .4rem;
+  border-radius: 8px;
+  border: 1px solid rgba(138, 192, 228, 0.14);
+  background: rgba(8, 15, 24, 0.72);
+  font-size: .64rem;
+  line-height: 1.3;
+  color: #cfe0ee;
+}
+.knowledge-pipeline__step > i { font: .56rem $font-mono; color: #7ddcff; }
+.knowledge-pipeline__step > b { font: 600 .54rem $font-mono; color: #6ee7c8; }
 .knowledge-receipt { position: absolute; z-index: 2; display: flex; align-items: center; gap: .65rem; width: min(58%, 210px); top: 16px; right: 2%; padding: .7rem; border-radius: 12px; border: 1px solid rgba(110, 231, 200, 0.3); background: #0e1e2b; color: #eaf5fc; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, 0.85); animation: knowledge-reply-drift 8s ease-in-out infinite; }
 .knowledge-receipt > span { flex: 0 0 30px; height: 31px; border-radius: 9px; background: rgba(110, 231, 200, 0.16); color: #6ee7c8; padding: 6px; }
 .knowledge-receipt svg { width: 100%; height: 100%; }
@@ -110,10 +114,8 @@
 @keyframes knowledge-module-breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 calc((var(--layer) - 1)*5px); } }
 
 @media (max-width: 600px) {
-  .knowledge-phone { top: 58px; height: 272px; padding-top: 24px; }
+  .knowledge-pipeline { top: 72px; width: 54%; padding: .85rem .75rem; }
   .knowledge-receipt { top: 6px; gap: .45rem; }
-  .knowledge-phone__record { margin-top: .8rem; padding-block: .65rem; }
-  .knowledge-phone__field { padding-block: .6rem; }
   .knowledge-validation { top: 17px; }
   .knowledge-module { top: 45px; }
 }

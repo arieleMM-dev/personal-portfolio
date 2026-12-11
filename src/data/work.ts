@@ -5,9 +5,12 @@ export interface Project {
   title: string;
   displayTitle: LocalizedText;
   status: 'ready' | 'validation' | 'developing' | 'concept' | 'academic';
+  tier: 'featured' | 'lab';
+  repoUrl?: string;
   image?: string;
   short: LocalizedText;
   outcome: LocalizedText;
+  evidence?: Record<Language, string[]>;
   bullets: Record<Language, string[]>;
   gallery: GalleryItem[];
   tags: string[];
@@ -15,27 +18,33 @@ export interface Project {
 
 export const projects = {
   "jirah": {
-    "title": "Plataforma de Gestión Agrícola - Finca Jirah",
+    "title": "Plataforma de Trazabilidad Agrícola — Finca Jirah",
     "status": "validation",
+    "tier": "featured",
+    "repoUrl": "https://github.com/arieleMM-dev/sistema-jirah",
     "image": "/assets/jirah/dashboard.jpg",
     "short": {
-      "es": "Registro de cosechas sin conexión para Finca Jirah, en Pedro Vicente Maldonado, Ecuador.",
-      "en": "Offline harvest records for Finca Jirah in Pedro Vicente Maldonado, Ecuador."
+      "es": "Sistema integral de trazabilidad agrícola con captura offline y sincronización diferida para Finca Jirah (Ecuador).",
+      "en": "End-to-end agricultural traceability system with offline capture and deferred sync for Finca Jirah (Ecuador)."
     },
     "outcome": {
-      "es": "Permite registrar pesaje, clasificación y personal en zonas sin señal, sincronizando datos al recuperar conexión.",
-      "en": "Enables field teams to log harvests, grading and staff with zero signal and sync cleanly once back online."
+      "es": "Permite registrar cosechas, pesaje, clasificación y personal en zonas sin señal, respaldado por arquitectura documentada, pruebas HTTP/E2E y matriz de trazabilidad.",
+      "en": "Lets field teams log harvests, grading and staff with no signal, backed by documented architecture, HTTP/E2E tests and a traceability matrix."
+    },
+    "evidence": {
+      "es": ["Arquitectura & QA", "Tests HTTP y E2E", "Migraciones + Offline", "Permisos RBAC"],
+      "en": ["Architecture & QA", "HTTP & E2E tests", "Migrations + Offline", "RBAC permissions"]
     },
     "bullets": {
       "es": [
-        "Modelado relacional con Prisma y PostgreSQL.",
-        "API REST y lógica de negocio con Node.js / Next.js.",
-        "Trabajo sin conexión y sincronización diferida con IndexedDB."
+        "Arquitectura documentada, plan de QA, matriz de trazabilidad y análisis de riesgos de seguridad.",
+        "Modelado relacional y migraciones con Prisma, control de permisos y recuperación de contraseñas.",
+        "Captura offline con IndexedDB, sincronización diferida y pruebas HTTP / E2E automatizadas."
       ],
       "en": [
-        "Relational modeling with Prisma and PostgreSQL.",
-        "REST API and business logic with Node.js / Next.js.",
-        "Offline work and deferred synchronization with IndexedDB."
+        "Documented architecture, QA test plan, traceability matrix and security risk documentation.",
+        "Relational schema and Prisma migrations, role-based access control and password recovery.",
+        "Offline capture with IndexedDB, deferred synchronization and automated HTTP / E2E tests."
       ]
     },
     "gallery": [
@@ -94,36 +103,78 @@ export const projects = {
       "Node.js",
       "Next.js",
       "Prisma ORM",
-      "PostgreSQL",
       "PWA"
     ],
     "displayTitle": {
-      "es": "Finca Jirah",
-      "en": "Finca Jirah"
+      "es": "Finca Jirah · Trazabilidad",
+      "en": "Finca Jirah · Traceability"
     }
   },
-  "portfolio": {
-    "title": "Portafolio Web Cinemático",
-    "status": "ready",
-    "image": "/assets/portfolio/hero-refresh.jpg",
+  "pos": {
+    "title": "POS & Inventario Multi-Sucursal",
+    "status": "developing",
+    "tier": "featured",
+    "repoUrl": "https://github.com/arieleMM-dev/inventario-pos-multisucursal",
     "short": {
-      "es": "El portafolio que estás recorriendo: un océano interactivo construido para la web.",
-      "en": "The portfolio you're exploring: an interactive ocean built for the web."
+      "es": "Backend de ventas, control de stock y transferencias en tiempo real entre múltiples sucursales.",
+      "en": "Sales, inventory control and real-time stock transfer backend across multiple store branches."
     },
     "outcome": {
-      "es": "Combina rendimiento estático en Astro con escenas Three.js modulares, accesibilidad completa y arquitectura bilingüe.",
-      "en": "Pairs Astro static delivery with modular Three.js scenes, full accessibility and seamless bilingual architecture."
+      "es": "Centraliza existencias y permisos por local para prevenir desfaces de inventario y sobreventas entre sucursales conectadas.",
+      "en": "Centralizes stock and per-branch permissions to prevent inventory drift and overselling across connected locations."
+    },
+    "evidence": {
+      "es": ["Stock por sucursal", "Permisos RBAC", "Tiempo real Socket.IO", "Documentación técnica"],
+      "en": ["Per-branch stock", "RBAC permissions", "Socket.IO real-time", "Technical docs"]
     },
     "bullets": {
       "es": [
-        "Renderizado estático con Astro y carga modular de la escena Three.js.",
-        "Cubo instanciado con proyección de video, deformación y ondas interactivas.",
-        "Animaciones de scroll, navegación por teclado y adaptación a movimiento reducido."
+        "Control transaccional de ventas, movimientos y transferencias de stock por sucursal.",
+        "Gestión de roles y permisos aislados por local sobre API REST en Node.js y PostgreSQL.",
+        "Sincronización de eventos de inventario en tiempo real con Socket.IO y Redis."
       ],
       "en": [
-        "Static rendering with Astro and modular loading of the Three.js scene.",
-        "Instanced cube with video projection, deformation and interactive ripples.",
-        "Scroll animations, keyboard navigation and reduced-motion adaptations."
+        "Transactional sales, stock adjustments and branch-to-branch inventory transfers.",
+        "Isolated branch roles and permissions on a Node.js and PostgreSQL REST API.",
+        "Real-time inventory event broadcasting powered by Socket.IO and Redis."
+      ]
+    },
+    "gallery": [],
+    "tags": [
+      "Node.js",
+      "PostgreSQL",
+      "Redis",
+      "WebSockets",
+      "Next.js"
+    ],
+    "displayTitle": {
+      "es": "POS & Inventario Multi-Sucursal",
+      "en": "Multi-Branch POS & Inventory"
+    }
+  },
+  "portfolio": {
+    "title": "Portafolio Web — Astro & WebGL",
+    "status": "ready",
+    "tier": "lab",
+    "image": "/assets/portfolio/hero-refresh.jpg",
+    "short": {
+      "es": "Este sitio: arquitectura estática en Astro con escenas Three.js modulares, bilingüe ES/EN y 65 pruebas automatizadas.",
+      "en": "This site: static Astro architecture with modular Three.js scenes, bilingual ES/EN and 65 automated tests."
+    },
+    "outcome": {
+      "es": "Demuestra ingeniería frontend y rendimiento estático (code-splitting, accesibilidad, reduced-motion y pruebas unitarias) sin frameworks pesados.",
+      "en": "Demonstrates frontend engineering and static performance (code-splitting, accessibility, reduced-motion and unit tests) without heavy runtime frameworks."
+    },
+    "bullets": {
+      "es": [
+        "Renderizado estático con Astro, TypeScript estricto y carga dinámica de escenas Three.js.",
+        "65 pruebas unitarias en Node test runner cubriendo audio, cámara, reglas y transiciones.",
+        "Soporte completo de accesibilidad por teclado, bilingüe ES/EN y movimiento reducido."
+      ],
+      "en": [
+        "Static Astro rendering, strict TypeScript and dynamic loading for Three.js scenes.",
+        "65 automated Node unit tests covering audio, camera rigs, rules and transitions.",
+        "Full keyboard accessibility, ES/EN localization and reduced-motion support."
       ]
     },
     "gallery": [
@@ -137,29 +188,29 @@ export const projects = {
       {
         "image": "/assets/portfolio/about-refresh.jpg",
         "description": {
-          "es": "Perfil y explorador de las capas de un sistema.",
-          "en": "Profile and interactive system-layer explorer."
+          "es": "Perfil y explorador de arquitectura backend.",
+          "en": "Profile and backend architecture explorer."
         }
       },
       {
         "image": "/assets/portfolio/knowledge-refresh.jpg",
         "description": {
-          "es": "Base backend: desarrollo, datos y pruebas, arquitectura y sistemas.",
-          "en": "Backend foundations: development, data and testing, architecture and systems."
+          "es": "Base técnica: APIs, datos, pruebas y despliegue.",
+          "en": "Technical toolkit: APIs, data, testing and deployment."
         }
       },
       {
         "image": "/assets/portfolio/projects-refresh.jpg",
         "description": {
-          "es": "Proyectos destacados y su aportación técnica.",
-          "en": "Featured projects and their technical contributions."
+          "es": "Proyectos seleccionados y su aportación técnica.",
+          "en": "Selected projects and their technical contributions."
         }
       },
       {
         "image": "/assets/portfolio/contact-refresh.jpg",
         "description": {
-          "es": "Contacto y cierre visual del recorrido.",
-          "en": "Contact and visual closing of the experience."
+          "es": "Contacto y cierre editorial.",
+          "en": "Contact and editorial closing."
         }
       }
     ],
@@ -174,54 +225,67 @@ export const projects = {
       "en": "Digital ocean"
     }
   },
-  "pos": {
-    "title": "POS & Inventario Multi-Sucursal",
-    "status": "developing",
+  "security": {
+    "title": "Modelo de seguridad",
+    "displayTitle": { "es": "Modelo de seguridad", "en": "Security model" },
+    "status": "academic",
+    "tier": "lab",
     "short": {
-      "es": "Ventas, stock y movimientos entre sucursales en un solo sistema.",
-      "en": "Sales, stock and transfers between branches in one system."
+      "es": "Herramienta local académica que clasifica posibles problemas de seguridad en código de microservicios.",
+      "en": "Academic local tool classifying potential security issues in microservice source code."
     },
     "outcome": {
-      "es": "Centraliza existencias y permisos por punto de venta para evitar desfaces de inventario entre locales.",
-      "en": "Centralizes stock and role permissions across branches to prevent inventory drift between locations."
+      "es": "Aplica metodología SEMMA y criterios OWASP para generar informes locales en HTML y JSON sobre hallazgos potenciales.",
+      "en": "Applies SEMMA methodology and OWASP criteria to produce structured local HTML and JSON finding reports."
     },
     "bullets": {
-      "es": ["Inventario y permisos por sucursal.", "Actualizaciones mediante Socket.IO."],
-      "en": ["Inventory and permissions by branch.", "Updates through Socket.IO."]
+      "es": ["Clasificación multietiqueta entrenada con metodología SEMMA.", "Informes estructurados en HTML y JSON para revisión local."],
+      "en": ["Multi-label classification trained with the SEMMA methodology.", "Structured HTML and JSON reports for local code review."]
     },
     "gallery": [],
-    "tags": [
-      "WebSockets",
-      "Node.js",
-      "Redis",
-      "Next.js",
-      "PostgreSQL"
-    ],
-    "displayTitle": {
-      "es": "POS multi-sucursal",
-      "en": "Multi-branch POS"
-    }
+    "tags": ["Python", "SEMMA", "OWASP"]
+  },
+  "terminal": {
+    "title": "MMaeTerm",
+    "displayTitle": { "es": "MMaeTerm", "en": "MMaeTerm" },
+    "status": "developing",
+    "tier": "lab",
+    "short": {
+      "es": "Prototipo de terminal nativa en Rust para PowerShell y CMD usando ConPTY en Windows.",
+      "en": "Native Rust terminal prototype for PowerShell and CMD using Windows ConPTY."
+    },
+    "outcome": {
+      "es": "Explora programación de sistemas de bajo nivel: sesiones aisladas por pestaña, ConPTY y análisis de secuencias VT.",
+      "en": "Explores low-level systems programming: isolated tabbed sessions, ConPTY and VT escape sequence parsing."
+    },
+    "bullets": {
+      "es": ["Cada pestaña gestiona su propia sesión e historial independiente.", "Integración nativa con ConPTY y analizador de secuencias VT."],
+      "en": ["Each tab manages its own independent shell session and history.", "Native ConPTY integration with a custom VT sequence parser."]
+    },
+    "gallery": [],
+    "tags": ["Rust", "ConPTY", "Windows"]
   },
   "helpdesk": {
     "title": "Mesa de Ayuda & SLA Automático",
     "status": "concept",
+    "tier": "lab",
     "short": {
-      "es": "Diseño de una mesa de ayuda para asignar solicitudes y controlar sus plazos de respuesta.",
-      "en": "A help desk design for assigning requests and tracking response deadlines."
+      "es": "Diseño arquitectónico de mesa de ayuda con máquina de estados y control de plazos SLA.",
+      "en": "Architectural design for a help desk with state machines and automated SLA tracking."
     },
     "outcome": {
-      "es": "Define estados claros y reglas automáticas de escalamiento para que ningún ticket venza sin atención.",
-      "en": "Establishes clear ticket states and automated escalation rules so requests never slip past SLA targets."
+      "es": "Especifica transiciones válidas de tickets y reglas de escalamiento programado para prevenir vencimientos sin atención.",
+      "en": "Specifies valid ticket state transitions and scheduled escalation rules to prevent missed response deadlines."
     },
     "bullets": {
-      "es": ["Diseño del ciclo de un ticket, desde apertura hasta cierre.", "Reglas propuestas para avisos y escalamiento por vencimiento."],
-      "en": ["Ticket lifecycle design, from opening to closure.", "Proposed rules for deadline alerts and escalation."]
+      "es": ["Modelado formal del ciclo de vida de un ticket mediante máquina de estados.", "Reglas de avisos y escalamiento automático por vencimiento de SLA."],
+      "en": ["Formal ticket lifecycle modeling with finite state machines.", "Automated alert and escalation rules for approaching SLA deadlines."]
     },
     "gallery": [],
     "tags": [
-      "Cron Jobs",
-      "PostgreSQL",
       "State Machines",
+      "PostgreSQL",
+      "Cron Jobs",
       "Next.js"
     ],
     "displayTitle": {
@@ -229,48 +293,10 @@ export const projects = {
       "en": "Help desk & SLA"
     }
   },
-  security: {
-    title: 'Modelo de seguridad',
-    displayTitle: { es: 'Modelo de seguridad', en: 'Security model' },
-    status: 'academic',
-    short: {
-      es: 'Herramienta local que clasifica posibles problemas de seguridad en código de microservicios.',
-      en: 'A local tool that classifies potential security issues in microservice code.',
-    },
-    outcome: {
-      es: 'Automatiza la detección temprana de patrones riesgosos y entrega informes legibles para auditoría local.',
-      en: 'Automates early detection of risky code patterns with structured HTML and JSON audit reports.',
-    },
-    bullets: {
-      es: ['Clasificación multietiqueta entrenada con SEMMA.', 'Informes HTML y JSON para revisar los hallazgos.'],
-      en: ['Multi-label classification trained with SEMMA.', 'HTML and JSON reports for reviewing findings.'],
-    },
-    gallery: [],
-    tags: ['Python', 'SEMMA', 'OWASP'],
-  },
-  terminal: {
-    title: 'MMaeTerm',
-    displayTitle: { es: 'MMaeTerm', en: 'MMaeTerm' },
-    status: 'developing',
-    short: {
-      es: 'Terminal nativa en Rust para trabajar con PowerShell y CMD en Windows.',
-      en: 'A native Rust terminal for PowerShell and CMD on Windows.',
-    },
-    outcome: {
-      es: 'Ofrece sesiones independientes por pestaña con interacción nativa ConPTY y bajo consumo de recursos.',
-      en: 'Delivers isolated tabbed shell sessions with native ConPTY integration and lightweight performance.',
-    },
-    bullets: {
-      es: ['Cada pestaña mantiene su sesión e historial.', 'ConPTY y un analizador VT para la interacción con el shell.'],
-      en: ['Each tab retains its own session and history.', 'ConPTY and a VT parser handle shell interaction.'],
-    },
-    gallery: [],
-    tags: ['Rust', 'ConPTY', 'Windows'],
-  },
 } satisfies Record<string, Project>;
 
 export type ProjectId = keyof typeof projects;
 
-export const projectOrder: ProjectId[] = [
-  'jirah', 'pos', 'portfolio', 'security', 'terminal', 'helpdesk',
-];
+export const featuredProjectOrder: ProjectId[] = ['jirah', 'pos'];
+export const labProjectOrder: ProjectId[] = ['portfolio', 'security', 'terminal', 'helpdesk'];
+export const projectOrder: ProjectId[] = [...featuredProjectOrder, ...labProjectOrder];

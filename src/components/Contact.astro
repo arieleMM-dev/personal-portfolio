@@ -1,5 +1,5 @@
 ---
-import { contactLinks } from '../data/contact';
+import { contactLinks, CV_URL } from '../data/contact';
 ---
 <footer class="contact portfolio-section" id="contact" data-contact aria-labelledby="contact-title">
   <div class="contact__horizon" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -14,6 +14,19 @@ import { contactLinks } from '../data/contact';
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4V16H8"/></svg>
         <span data-copy-label data-i18n="contact.copy">Copiar correo</span>
       </button>
+      {CV_URL ? (
+        <a href={CV_URL} target="_blank" rel="noopener noreferrer" class="cv-editorial">
+          <span class="cv-editorial__code" aria-hidden="true">CV</span>
+          <span class="cv-editorial__label" data-i18n="contact.cvView">Ver CV</span>
+          <span class="cv-editorial__arrow" aria-hidden="true">↗</span>
+        </a>
+      ) : (
+        <button type="button" class="cv-editorial" data-request-cv>
+          <span class="cv-editorial__code" aria-hidden="true">CV</span>
+          <span class="cv-editorial__label" data-i18n="contact.cvView">Ver CV</span>
+          <span class="cv-editorial__arrow" aria-hidden="true">↗</span>
+        </button>
+      )}
     </div>
     <p class="contact__feedback" data-copy-feedback role="status" aria-live="polite"></p>
     <nav class="contact__links" aria-label="Social links">
@@ -23,6 +36,6 @@ import { contactLinks } from '../data/contact';
         </a>
       ))}
     </nav>
-    <noscript><p class="section-copy" data-i18n="contact.noScript">Activa JavaScript para usar los botones de correo.</p></noscript>
+    <noscript><p class="section-copy" data-i18n="contact.noScript">Sin JavaScript puedes escribirme directamente por LinkedIn o revisar mi código en GitHub mediante los enlaces superiores.</p></noscript>
   </div>
 </footer>

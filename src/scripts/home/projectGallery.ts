@@ -78,8 +78,30 @@ export function initProjectGallery() {
     setText('#modal-outcome', activeProject.outcome[lang]);
     setText('#modal-status', translations[lang][`work.status.${activeProject.status}`]);
     const cover = modal.querySelector<HTMLElement>('#modal-cover')!;
-    const sourceCover = returnFocus?.querySelector('[data-cover-content]');
-    if (sourceCover) cover.replaceChildren(sourceCover.cloneNode(true));
+    const activeId = activeProject ? (Object.keys(projects) as (keyof typeof projects)[]).find(key => projects[key] === activeProject) : undefined;
+    const sourceCover = (activeId ? document.querySelector(`[data-project-id="${activeId}"] [data-cover-content]`) : null) ?? returnFocus?.querySelector('[data-cover-content]');
+    if (sourceCover) {
+      cover.replaceChildren(sourceCover.cloneNode(true));
+    } else if (activeProject.image) {
+      const img = document.createElement('img');
+      img.src = activeProject.image;
+      img.alt = '';
+      cover.replaceChildren(img);
+    } else {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'work-modal__placeholder';
+      placeholder.textContent = activeProject.displayTitle[lang];
+      cover.replaceChildren(placeholder);
+    }
+    const repoLink = modal.querySelector<HTMLAnchorElement>('#modal-repo');
+    if (repoLink) {
+      if (activeProject.repoUrl) {
+        repoLink.href = activeProject.repoUrl;
+        repoLink.hidden = false;
+      } else {
+        repoLink.hidden = true;
+      }
+    }
     const coverButton = modal.querySelector<HTMLButtonElement>('.work-modal__cover')!;
     const hasScreens = activeProject.gallery.length > 0;
     coverButton.setAttribute('aria-disabled', String(!hasScreens));

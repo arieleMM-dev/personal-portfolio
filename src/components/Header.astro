@@ -121,6 +121,14 @@ const { nav, nameShort } = SITE;
       dict[`work.${id}.title`] = project.displayTitle[lang];
       dict[`work.${id}.short`] = project.short[lang];
       dict[`work.${id}.open`] = `${dict['work.viewProject']}: ${project.displayTitle[lang]}`;
+      project.bullets[lang].forEach((bullet, idx) => {
+        dict[`work.${id}.bullet.${idx}`] = bullet;
+      });
+      if ('evidence' in project && project.evidence) {
+        project.evidence[lang].forEach((item, idx) => {
+          dict[`work.${id}.evidence.${idx}`] = item;
+        });
+      }
     });
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');

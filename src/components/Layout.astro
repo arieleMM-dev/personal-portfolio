@@ -24,8 +24,9 @@ import '../styles/page-transitions.css';
 import Preloader from './Preloader.astro';
 import BackToTop from './BackToTop.astro';
 import ScrollTracker from './ScrollTracker.astro';
-import AudioToggle from './AudioToggle.astro';
 import GalleryTransition from './GalleryTransition.astro';
+import { SITE } from '../data/site';
+import { contactLinks } from '../data/contact';
 
 interface Props {
   title?: string;
@@ -33,12 +34,21 @@ interface Props {
 }
 
 const {
-  title = 'Ariel Morillo — Backend y sistemas',
-  description = 'Ariel Morillo — Ingeniería de software, desarrollo backend, APIs y experiencias web interactivas.',
+  title = 'Ariel Morillo — Desarrollador Backend',
+  description = 'Portafolio de Ariel Morillo: desarrollo backend con Node.js y TypeScript, APIs REST, bases de datos, pruebas y arquitectura de software.',
 } = Astro.props;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const shareImagePath = '/assets/portfolio/hero-refresh.jpg';
 const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : shareImagePath;
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Ariel Morillo',
+  jobTitle: 'Backend Developer',
+  url: canonical ?? SITE.url,
+  sameAs: contactLinks.map(link => link.href),
+  knowsAbout: ['Node.js', 'TypeScript', 'REST APIs', 'PostgreSQL', 'Prisma ORM', 'Docker', 'Vitest', 'Software Architecture'],
+};
 ---
 
 <!doctype html>
@@ -72,6 +82,7 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
       rel="stylesheet"
     />
     <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
   </head>
   <body>
     <GalleryTransition />
@@ -86,18 +97,15 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
       </main>
     </div>
     <BackToTop />
-    <AudioToggle />
 
     <script>
       import { initLenis, startLenis } from '../scripts/lenis';
       import { initPreloader } from '../scripts/preloader/preloaderController';
       import { initHome } from '../scripts/home/homeAnimations';
       import { initMotionPreference } from '../scripts/motion';
-      import { initHeroAudio } from '../scripts/heroAudio';
       import { initTextScramble } from '../scripts/textScramble';
 
       let cleanupHome: (() => void) | undefined;
-      let cleanupAudio: (() => void) | undefined;
       let cleanupScramble: (() => void) | undefined;
       const cleanupMotion = initMotionPreference();
 
@@ -106,7 +114,6 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
       const cleanupPreloader = initPreloader(() => {
         startLenis();
         cleanupHome = initHome();
-        cleanupAudio = initHeroAudio();
         cleanupScramble = initTextScramble();
         document.documentElement.dataset.portfolioReady = 'true';
         const anchor = document.getElementById(location.hash.slice(1));
@@ -124,7 +131,7 @@ const shareImage = Astro.site ? new URL(shareImagePath, Astro.site).href : share
 
       // A BFCache entry must remain resumable when the visitor presses Back.
       window.addEventListener('pagehide', (event) => {
-        if (!event.persisted) { cleanupHome?.(); cleanupPreloader(); cleanupMotion(); cleanupAudio?.(); cleanupScramble?.(); }
+        if (!event.persisted) { cleanupHome?.(); cleanupPreloader(); cleanupMotion(); cleanupScramble?.(); }
       });
     </script>
   </body>

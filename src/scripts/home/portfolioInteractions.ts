@@ -147,6 +147,13 @@ export function initPortfolioInteractions() {
   document.querySelector<HTMLButtonElement>('[data-compose-email]')?.addEventListener('click', () => {
     window.location.href = 'mailto:' + getContactEmail();
   }, { signal });
+  document.querySelectorAll<HTMLButtonElement>('[data-request-cv]').forEach(button => {
+    button.addEventListener('click', () => {
+      const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+      const subject = encodeURIComponent(lang === 'es' ? 'Solicitud de CV — Ariel Morillo' : 'CV Request — Ariel Morillo');
+      window.location.href = `mailto:${getContactEmail()}?subject=${subject}`;
+    }, { signal });
+  });
   document.addEventListener('portfolio:language-change', () => {
     if (feedback) feedback.textContent = '';
     disclosureState.forEach((open, details) => updateDisclosureLabel(details, open));

@@ -1,5 +1,6 @@
 ---
 import { translations } from '../data/translations';
+import { CV_URL } from '../data/contact';
 import AboutProcess from './AboutProcess.astro';
 import SystemGlyph from './SystemGlyph.astro';
 const stages = ['api', 'logic', 'data'] as const;
@@ -14,37 +15,51 @@ const copy = translations.es;
     <div class="about__profile" data-about-text data-reveal>
       <div>
         <p class="about__intro" data-i18n="about.intro">{copy['about.intro']}</p>
-        <a class="availability" href="#contact" data-nav-link><span class="status-dot" aria-hidden="true"></span><span data-i18n="common.available">{copy['common.available']}</span><span aria-hidden="true">↗</span></a>
+        <div class="about__actions">
+          <a class="availability" href="#contact" data-nav-link><span class="status-dot" aria-hidden="true"></span><span data-i18n="common.available">{copy['common.available']}</span><span aria-hidden="true">→</span></a>
+          {CV_URL ? (
+            <a class="cv-editorial" href={CV_URL} target="_blank" rel="noopener noreferrer">
+              <span class="cv-editorial__code" aria-hidden="true">CV</span>
+              <span class="cv-editorial__label" data-i18n="contact.cvView">{copy['contact.cvView']}</span>
+              <span class="cv-editorial__arrow" aria-hidden="true">↗</span>
+            </a>
+          ) : (
+            <button type="button" class="cv-editorial" data-request-cv>
+              <span class="cv-editorial__code" aria-hidden="true">CV</span>
+              <span class="cv-editorial__label" data-i18n="contact.cvView">{copy['contact.cvView']}</span>
+              <span class="cv-editorial__arrow" aria-hidden="true">↗</span>
+            </button>
+          )}
+        </div>
       </div>
       <div class="about__facts">
-        <div><span class="micro-label" data-i18n="about.focusLabel">Enfoque</span><strong data-i18n="about.focus">Backend & sistemas</strong></div>
-        <div><span class="micro-label" data-i18n="about.learningLabel">Explorando</span><strong data-i18n="about.learning">Arquitectura & DevOps</strong></div>
+        <div><span class="micro-label" data-i18n="about.focusLabel">{copy['about.focusLabel']}</span><strong data-i18n="about.focus">{copy['about.focus']}</strong></div>
+        <div><span class="micro-label" data-i18n="about.learningLabel">{copy['about.learningLabel']}</span><strong data-i18n="about.learning">{copy['about.learning']}</strong></div>
       </div>
     </div>
   </div>
-    <div class="architecture" data-reveal data-architecture data-active-stage="api">
-      <div class="architecture__navigation">
-        <div class="architecture__intro">
-          <h3 data-i18n="about.system">Cómo pienso un sistema</h3>
-        </div>
-        <div class="architecture__steps" role="group" aria-label="Capas del sistema" data-i18n-aria-label="about.system">
-        {stages.map((stage, i) => (
-          <button type="button" class:list={['architecture__step', { 'is-active': i === 0 }]} data-architecture-stage={stage} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`architecture-${stage}`}>
-            <span class="architecture__card-icon" aria-hidden="true"><SystemGlyph kind={stage} /></span>
-            <span class="architecture__card-copy"><strong data-i18n={`about.${stage}.label`}>{translations.es[`about.${stage}.label`]}</strong><span data-i18n={`explorer.${stage}.summary`}>{translations.es[`explorer.${stage}.summary`]}</span></span>
-            <span class="architecture__card-action" aria-hidden="true">↗</span>
-            <span class="architecture__timer" aria-hidden="true"><span data-stage-progress></span></span>
-          </button>
-        ))}
-        </div>
-        <button type="button" class="architecture__toggle" data-architecture-toggle aria-pressed="false"><span data-cycle-label data-i18n="explorer.pause">Pausar recorrido</span><span aria-hidden="true">Ⅱ</span></button>
+  <div class="architecture" data-reveal data-architecture data-active-stage="api">
+    <div class="architecture__navigation">
+      <div class="architecture__intro">
+        <h3 data-i18n="about.system">{copy['about.system']}</h3>
       </div>
-      <div class="architecture__scenes">
-        {stages.map((stage, i) => (
-          <div id={`architecture-${stage}`} data-architecture-panel={stage} hidden={i !== 0}>
-            <AboutProcess stage={stage as "api" | "logic" | "data"} />
-          </div>
-        ))}
+      <div class="architecture__steps" role="group" aria-label="Capas del sistema" data-i18n-aria-label="about.system">
+      {stages.map((stage, i) => (
+        <button type="button" class:list={['architecture__step', { 'is-active': i === 0 }]} data-architecture-stage={stage} aria-pressed={i === 0 ? 'true' : 'false'} aria-controls={`architecture-${stage}`}>
+          <span class="architecture__card-icon" aria-hidden="true"><SystemGlyph kind={stage} /></span>
+          <span class="architecture__card-copy"><strong data-i18n={`about.${stage}.label`}>{translations.es[`about.${stage}.label`]}</strong><span data-i18n={`explorer.${stage}.summary`}>{translations.es[`explorer.${stage}.summary`]}</span></span>
+          <span class="architecture__card-action" aria-hidden="true">↗</span>
+          <span class="architecture__timer" aria-hidden="true"><span data-stage-progress></span></span>
+        </button>
+      ))}
       </div>
     </div>
+    <div class="architecture__scenes">
+      {stages.map((stage, i) => (
+        <div id={`architecture-${stage}`} data-architecture-panel={stage} hidden={i !== 0}>
+          <AboutProcess stage={stage as "api" | "logic" | "data"} />
+        </div>
+      ))}
+    </div>
+  </div>
 </section>

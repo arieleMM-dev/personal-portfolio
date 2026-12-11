@@ -3,26 +3,40 @@ import { projects, projectOrder } from '../data/work';
 import { translations } from '../data/translations';
 import ProjectCover from './ProjectCover.astro';
 const copy = translations.es;
+const initialId = projectOrder[0];
+const initial = projects[initialId];
 ---
 
-<section class="work portfolio-section" id="work" aria-labelledby="work-title" data-project-helix>
+<section class="work portfolio-section" id="work" aria-labelledby="work-title" data-project-carousel>
   <div class="work__heading" data-reveal>
-    <h2 id="work-title" class="section-title" data-i18n="work.title">{copy['work.title']}</h2>
+    <div>
+      <h2 id="work-title" class="section-title" data-i18n="work.title">{copy['work.title']}</h2>
+      <p class="section-copy" data-i18n="work.subtitle">{copy['work.subtitle']}</p>
+    </div>
     <button class="work__view" type="button" data-project-view hidden aria-controls="work-projects">
       <span data-i18n="work.indexView">{copy['work.indexView']}</span>
     </button>
   </div>
+
   <div class="work__stage-frame">
-    <ol class="work__helix" id="work-projects" data-project-stage aria-label={copy['work.title']} data-i18n-aria-label="work.title">
+    <ol class="work__carousel" id="work-projects" data-project-stage aria-label={copy['work.title']} data-i18n-aria-label="work.title">
       {projectOrder.map(id => {
         const project = projects[id];
         return (
-          <li class="work__slide" data-helix-slide data-project-id={id}>
-            <button class="work__visual" type="button" data-project-open={id} data-project-visual aria-haspopup="dialog"
-              aria-label={`${copy['work.caseStudy']}: ${project.displayTitle.es}`} data-i18n-aria-label={`work.${id}.open`}>
+          <li class="work__slide" data-carousel-slide data-project-id={id}>
+            <button
+              class="work__visual"
+              type="button"
+              data-project-open={id}
+              data-project-visual
+              aria-haspopup="dialog"
+              aria-label={`${copy['work.viewProject']}: ${project.displayTitle.es}`}
+              data-i18n-aria-label={`work.${id}.open`}
+            >
               <div class="work__media" data-project-media><ProjectCover id={id} /></div>
             </button>
             <div class="work__slide-info">
+              <span class="work__slide-status" data-i18n={`work.status.${project.status}`}>{copy[`work.status.${project.status}`]}</span>
               <h3 data-i18n={`work.${id}.title`}>{project.displayTitle.es}</h3>
               <p data-i18n={`work.${id}.short`}>{project.short.es}</p>
             </div>
@@ -30,31 +44,69 @@ const copy = translations.es;
         );
       })}
     </ol>
-    <div class="work__thoughts" data-project-thoughts aria-hidden="true">
-      {['contract', 'input', 'errors', 'data'].map(item => {
-        const key = `work.thought.${item}`;
-        return <p data-project-thought data-i18n={key} hidden>{copy[key]}</p>;
-      })}
+  </div>
+
+  <div class="work-spotlight" data-carousel-spotlight>
+    <div class="work-spotlight__main">
+      <div class="work-spotlight__top">
+        <span class="work-spotlight__status" data-spotlight-status>{copy[`work.status.${initial.status}`]}</span>
+        <div class="work-spotlight__nav">
+          <button type="button" class="work__arrow" data-carousel-prev aria-label={copy['work.prev']} data-i18n-aria-label="work.prev">
+            <span aria-hidden="true">←</span>
+          </button>
+          <span class="work__counter" data-carousel-counter aria-live="polite">01 / {String(projectOrder.length).padStart(2, '0')}</span>
+          <button type="button" class="work__arrow" data-carousel-next aria-label={copy['work.next']} data-i18n-aria-label="work.next">
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+
+      <h3 class="work-spotlight__title" data-spotlight-title>{initial.displayTitle.es}</h3>
+      <p class="work-spotlight__short" data-spotlight-short>{initial.short.es}</p>
+
+      <div class="work-spotlight__bottom">
+        <ul class="work-spotlight__traits" data-spotlight-traits>
+          {(initial.evidence?.es ?? initial.tags.slice(0, 4)).map(item => <li>{item}</li>)}
+        </ul>
+        <div class="work-spotlight__actions">
+          <a
+            class="work-spotlight__repo"
+            data-spotlight-repo
+            href={initial.repoUrl ?? '#'}
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden={!initial.repoUrl}
+          >
+            <span data-i18n="work.viewCode">{copy['work.viewCode']}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button
+            type="button"
+            class="work-spotlight__open"
+            data-spotlight-open
+            data-project-open={initialId}
+            aria-haspopup="dialog"
+          >
+            <span data-i18n="work.openDetail">{copy['work.openDetail']}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+      </div>
+      <div class="work-spotlight__progress" aria-hidden="true"><span data-carousel-progress></span></div>
     </div>
   </div>
-  <div class="work__controls" data-helix-controls>
-    <div class="work__controls-nav">
-      <button type="button" class="work__arrow" data-helix-prev aria-label={copy['work.prev']} data-i18n-aria-label="work.prev">
-        <span aria-hidden="true">←</span>
-      </button>
-      <span class="work__counter" data-helix-counter aria-live="polite">01 / {String(projectOrder.length).padStart(2, '0')}</span>
-      <button type="button" class="work__arrow" data-helix-next aria-label={copy['work.next']} data-i18n-aria-label="work.next">
-        <span aria-hidden="true">→</span>
-      </button>
-    </div>
-    <p class="work__drag-hint" data-i18n="work.dragHint">{copy['work.dragHint']}</p>
-  </div>
-  <noscript><style>.work__visual, .work__controls { display: none; }</style></noscript>
+
+  <noscript><style>.work-spotlight { display: none; }</style></noscript>
 </section>
 
 <dialog class="work-modal" id="work-modal" aria-labelledby="modal-title" data-lenis-prevent>
   <div class="work-modal__content">
-    <div class="work-modal__top"><span class="micro-label work-modal__status" id="modal-status"></span><button class="work-modal__close" type="button" data-modal-close aria-label="Cerrar proyecto" autofocus><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+    <div class="work-modal__top">
+      <span class="micro-label work-modal__status" id="modal-status"></span>
+      <button class="work-modal__close" type="button" data-modal-close aria-label="Cerrar proyecto" autofocus>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
     <div class="work-modal__body" id="modal-body">
       <h3 class="work-modal__title" id="modal-title"></h3>
       <p class="work-modal__short" id="modal-short"></p>
@@ -63,15 +115,24 @@ const copy = translations.es;
         <p id="modal-outcome"></p>
       </div>
       <div class="work-modal__overview">
-        <button class="work-modal__cover" data-open-gallery type="button" aria-label="Explorar pantallas" data-i18n-aria-label="work.gallery"><div id="modal-cover"></div><span aria-hidden="true">↗</span></button>
+        <button class="work-modal__cover" data-open-gallery type="button" aria-label="Explorar pantallas" data-i18n-aria-label="work.gallery">
+          <div id="modal-cover"></div>
+          <span aria-hidden="true">↗</span>
+        </button>
         <ul id="modal-bullets"></ul>
       </div>
       <div class="work-modal__footer">
         <ul class="tech-list" id="modal-tags" aria-label="Tecnologías" data-i18n-aria-label="common.technologies"></ul>
-        <button class="work-modal__cta" type="button" data-modal-contact>
-          <span data-i18n="work.askSimilar">{copy['work.askSimilar']}</span>
-          <span aria-hidden="true">→</span>
-        </button>
+        <div class="work-modal__actions">
+          <a class="work-modal__repo" id="modal-repo" href="#" target="_blank" rel="noopener noreferrer" hidden>
+            <span data-i18n="work.viewCode">{copy['work.viewCode']}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button class="work-modal__cta" type="button" data-modal-contact>
+            <span data-i18n="work.askSimilar">{copy['work.askSimilar']}</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </div>
     <div class="work-modal__gallery" id="modal-gallery" hidden>
@@ -90,11 +151,11 @@ const copy = translations.es;
   </div>
 </dialog>
 <script>
+  import { initProjectCarousel } from '../scripts/home/projectCarousel';
   import { initProjectGallery } from '../scripts/home/projectGallery';
-  import { initProjectHelix } from '../scripts/home/projectHelix';
-  const destroyHelix = initProjectHelix();
+  const destroyCarousel = initProjectCarousel();
   const destroyGallery = initProjectGallery();
   window.addEventListener('pagehide', event => {
-    if (!event.persisted) { destroyGallery(); destroyHelix(); }
+    if (!event.persisted) { destroyGallery(); destroyCarousel(); }
   });
 </script>
