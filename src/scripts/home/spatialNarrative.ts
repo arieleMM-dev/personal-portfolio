@@ -1,15 +1,15 @@
+import { initTideMotion } from './tideMotion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { initKnowledgePanels } from './knowledgePanels';
 import { initKnowledgeSculpture } from './knowledgeSculpture';
 
 /** Shared scroll grammar: text acquires ink; compositions acquire space. */
 export function initSpatialNarrative() {
   const events = new AbortController(), signal = events.signal;
+  initTideMotion(signal);
   const media = gsap.matchMedia();
   let titleContext: gsap.Context | undefined;
   let disposed = false;
-  const destroyKnowledge = initKnowledgePanels();
   const destroySculpture = initKnowledgeSculpture();
 
   // Rebuild from the translated DOM, never from a cached Spanish/English string.
@@ -60,7 +60,19 @@ export function initSpatialNarrative() {
   document.addEventListener('portfolio:language-change', () => { paintTitles(); ScrollTrigger.refresh(); }, { signal });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', paintTitles, { signal });
 
-  media.add({ desktop: '(min-width: 761px)', motion: '(prefers-reduced-motion: no-preference)', all: '(min-width: 0px)' }, context => {
+  media.add({ motion: '(prefers-reduced-motion: no-preference)', all: '(min-width: 0px)' }, context => {
+    if (context.conditions!.motion) {
+      // Separate the three planes as the visitor travels down from the cube.
+      document.querySelectorAll<HTMLElement>('.about__tide :is(img,canvas)').forEach((plane, index) => {
+        gsap.fromTo(plane, { yPercent: (index - 1) * 14 }, {
+          yPercent: (1 - index) * 12, ease: 'none',
+          scrollTrigger: { trigger: '.about__tide', start: 'top bottom', end: 'bottom top', scrub: .65 },
+        });
+      });
+      gsap.fromTo('.contact__horizon', { yPercent: 22 }, { yPercent: 0, ease: 'none',
+        scrollTrigger: { trigger: '#contact', start: 'top bottom', end: 'clamp(bottom bottom)', scrub: .85 },
+      });
+    }
     for (const [attribute, anchor] of [['headerTone', '70px'], ['trackerTone', '50%'], ['audioTone', '94%']] as const) {
       document.querySelectorAll<HTMLElement>('#home, [data-surface-tone]').forEach(surface => {
         const tone = surface.dataset.surfaceTone ?? 'dark';
@@ -68,18 +80,16 @@ export function initSpatialNarrative() {
       });
     }
     if (!context.conditions!.motion) return;
-    gsap.to('.hero__environment', { yPercent: 24, scale: 0.86, opacity: 0, ease: 'none',
+    gsap.fromTo('.hero__environment', { yPercent: 0, scale: 1, opacity: 1 }, { yPercent: 24, scale: 0.86, opacity: 0, ease: 'none',
       scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: 1.1, invalidateOnRefresh: true },
     });
-    gsap.to('.hero__content', { y: -55, opacity: 0, ease: 'none',
+    gsap.fromTo('.hero__content', { y: 0, opacity: 1 }, { y: -55, opacity: 0, ease: 'none',
       scrollTrigger: { trigger: '#home', start: 'top -8%', end: 'bottom 35%', scrub: 0.8 },
     });
-    document.querySelectorAll<HTMLElement>('.experience__item').forEach(item => {
-      ScrollTrigger.create({ trigger: item, start: 'top 60%', end: 'bottom 40%', toggleClass: 'is-current' });
-    });
+
   });
   return () => {
-    disposed = true; events.abort(); media.revert(); titleContext?.revert(); destroyKnowledge(); destroySculpture();
+    disposed = true; events.abort(); media.revert(); titleContext?.revert(); destroySculpture();
     document.querySelectorAll<HTMLElement>('.title-paint').forEach(title => {
       title.querySelectorAll('.title-paint__mask').forEach(mask => mask.replaceWith(...Array.from(mask.childNodes)));
       title.querySelectorAll('.title-paint__word').forEach(word => word.replaceWith(document.createTextNode(word.textContent ?? '')));

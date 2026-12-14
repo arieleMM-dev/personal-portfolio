@@ -137,7 +137,7 @@ export async function initHeroScene(canvas: HTMLCanvasElement): Promise<HeroScen
       }
     }
     needsFrame = false;
-    canvas.dataset.sceneReady = 'true';
+    if (!canvas.dataset.sceneReady) canvas.dataset.sceneReady = 'true';
     if (!motionPreference.matches && !isAmbientPaused()) rafId = requestAnimationFrame(frame);
   }
 

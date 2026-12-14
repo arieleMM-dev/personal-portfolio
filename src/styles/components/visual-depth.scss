@@ -7,7 +7,7 @@
   isolation: auto;
 }
 .api-clients, .api-service, .logic-lab__composition, .logic-outcomes,
-.data-workshop__before, .data-workshop__after, .knowledge-module {
+.data-workshop__before, .data-workshop__after {
   transform-style: preserve-3d;
 }
 .api-browser { transform: translateZ(28px); box-shadow: 7px 20px 24px -14px #1a3b5670; }
@@ -19,14 +19,8 @@
 .logic-engine > div { transform: translateZ(20px); }
 .logic-outcome { transform: translateZ(26px); box-shadow: 7px 16px 24px -19px #24466380; }
 .source-note { transform: translateZ(17px); }
-.source-sheet { transform: translateZ(40px); }
 .source-message { transform: translateZ(55px); }
 .organized-data { transform: translateZ(22px); box-shadow: 10px 23px 32px -16px #264b6766, inset 0 1px 0 #fff; }
-.data-model-badge { transform: translateZ(48px); }
-.knowledge-phone { transform: translateZ(24px); box-shadow: 9px 9px 0 -5px #5b7283, 15px 27px 32px -17px #203c5370, inset 0 1px 0 #fff; }
-.knowledge-receipt { transform: translateZ(64px); box-shadow: 6px 22px 27px -15px #29496075, inset 0 1px 0 #fff; }
-.knowledge-validation { transform: translateX(-50%) translateZ(22px); box-shadow: 8px 8px 0 -4px #8da8bb, 15px 27px 32px -16px #2a496166, inset 0 1px 0 #fff; }
-.knowledge-module__layer { transform: translateZ(calc((2 - var(--layer)) * 20px)); box-shadow: 8px 8px 0 -4px #19394e, 12px 25px 29px -16px #0009, inset 0 1px 0 #ecf6fd85; }
 
 @media (prefers-reduced-motion: reduce), (hover: none) {
   [data-depth-root] :is(.about-visual, .knowledge-visual) { transform: none; }

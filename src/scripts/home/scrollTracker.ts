@@ -50,13 +50,13 @@ export function initScrollTracker() {
       
       const sectionId = link.getAttribute('data-scroll-tracker-link');
       if (sectionId === 'home') {
-        scrollTo(0, { duration: 1.5, hash: '#home', focus: e.detail === 0 });
+        scrollTo(0, { duration: 1.2, hash: '#home', focus: e.detail === 0 });
         return;
       }
       
       if (!targetSection) return;
       
-      scrollTo(targetSection, { duration: 1.5, offset: parseFloat(getComputedStyle(targetSection).paddingTop) || 0, hash: `#${sectionId}`, focus: e.detail === 0 });
+      scrollTo(targetSection, { duration: 1.2, offset: parseFloat(getComputedStyle(targetSection).paddingTop) || 0, hash: `#${sectionId}`, focus: e.detail === 0 });
     }, { signal: abort.signal });
   });
 

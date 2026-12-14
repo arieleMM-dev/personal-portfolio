@@ -1,24 +1,50 @@
 ---
-import { projects, type Project, type ProjectId } from '../data/work';
-interface Props { id: ProjectId }
-const { id } = Astro.props;
+import { projects, type Project, type Language, type ProjectId } from '../data/work';
+import { translations } from '../data/translations';
+interface Props { id: ProjectId; lang?: Language }
+const { id, lang = 'es' } = Astro.props;
 const project: Project = projects[id];
+const copy = translations[lang];
 ---
 <div class:list={['project-cover', `project-cover--${id}`]} data-cover-content aria-hidden="true">
   {project.image ? (
-    <img class="project-cover__image" src={project.image} alt="" loading="lazy" decoding="async" />
+    <img class="project-cover__image" src={project.image} alt="" loading="lazy" decoding="async" draggable="false" />
   ) : (
     <div class="project-cover__art">
-      {id === 'pos' && <div class="cover-stock"><i></i><i></i><i></i><i></i><i></i><i></i></div>}
-      {id === 'security' && <div class="cover-model">
-        {Array.from({length: 49}, (_, index) => <i class:list={[{ 'is-lit': [3,9,10,11,15,16,17,18,19,21,22,23,25,26,27,29,30,31,32,33,37,38,39,45].includes(index) }]}></i>)}
+      {id === 'pos' && <div class="cover-flow">
+        <strong>POS</strong>
+        <div>{Array.from({length: 32}, (_,i) => <i style={`flex:${1 + (i * 13 % 5)}`}/>)}</div>
+        <span data-i18n="work.cover.movement">{copy['work.cover.movement']}</span>
       </div>}
-      {id === 'terminal' && <div class="cover-terminal"><span>PS &gt; <i></i></span></div>}
-      {id === 'helpdesk' && <div class="cover-tickets"><i></i><i></i><i></i></div>}
+      {id === 'security' && <>
+        <svg class="cover-shield" viewBox="-90 -100 180 200" fill="none" aria-hidden="true">
+          {Array.from({length:22}, (_,i) => <path d="M0 -89Q33 -64 76 -60C78 10 65 53 0 91C-65 53 -78 10 -76 -60Q-33 -64 0 -89Z"
+            transform={`scale(${1-i*.032}) rotate(${Math.sin(i/7)*23})`}
+            stroke={i%5===0 ? '#e3fcff':'#71d8ff'} stroke-width={i%5===0?1.8:1}/>)}
+          <path d="M-10 14L-6 -4A10 10 0 1 1 6 -4L10 14Z" fill="#f4ffff"/>
+        </svg>
+        <div class="cover-report">
+          <strong>SEMMA</strong>
+          <span data-i18n="work.cover.report">{copy['work.cover.report']}</span>
+          <code>analisis.html</code><code>analisis.json</code>
+        </div>
+      </>}
+      {id === 'terminal' && <div class="cover-terminal">
+        <div>CMD <b>PowerShell</b> +</div>
+        <strong>MMaeTerm</strong>
+        <code>PS &gt; <i></i></code>
+      </div>}
+      {id === 'helpdesk' && <div class="cover-ticket">
+        <strong data-i18n="work.helpdesk.title">{project.displayTitle[lang]}</strong>
+        {['queue', 'resolve'].map((item,i) => <div>
+          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" opacity=".2"/>
+            <circle cx="18" cy="18" r="15" stroke-dasharray={i ? '38 100' : '72 100'} transform="rotate(-90 18 18)"/>
+            <path d="M18 9V18L24 21"/>
+          </svg>
+          <span data-i18n={`work.cover.${item}`}>{copy[`work.cover.${item}`]}</span>
+        </div>)}
+      </div>}
     </div>
   )}
-  <div class="project-cover__title">
-    <span data-i18n={`work.${id}.title`}>{project.displayTitle.es}</span>
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 18 18 6M8 6h10v10" /></svg>
-  </div>
 </div>

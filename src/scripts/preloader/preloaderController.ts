@@ -2,8 +2,8 @@ import gsap from 'gsap';
 import { PreloaderWebGL } from './preloaderWebGL';
 import { isAmbientPaused } from '../motion';
 
-const COUNTER_DURATION = 1.15;
-const PRELOADER_FADE = 0.38;
+const COUNTER_DURATION = 0.78;
+const PRELOADER_FADE = 0.3;
 
 export function initPreloader(onComplete: () => void) {
   const root = document.querySelector<HTMLElement>('[data-preloader]');

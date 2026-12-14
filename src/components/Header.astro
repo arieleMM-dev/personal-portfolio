@@ -1,4 +1,5 @@
 ---
+import { contactLinks } from '../data/contact';
 import { SITE } from '../data/site';
 import { translations as labels } from '../data/translations';
 
@@ -63,23 +64,22 @@ const { nav, nameShort } = SITE;
   </div>
 </header>
 
-<div class="mobile-drawer" id="mobile-nav-drawer" data-mobile-drawer role="dialog" aria-modal="true" aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main" hidden>
-  <div class="mobile-drawer__backdrop" data-drawer-close></div>
+<dialog class="mobile-drawer" data-lenis-prevent id="mobile-nav-drawer" data-mobile-drawer aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main">
   <div class="mobile-drawer__panel">
     <div class="mobile-drawer__top">
       <span class="mobile-drawer__brand font-heading">{nameShort}</span>
       <button type="button" class="mobile-drawer__close" data-drawer-close aria-label={labels.es['nav.menuClose']} data-i18n-aria-label="nav.menuClose">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
       </button>
     </div>
     <nav aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main">
       <ul class="mobile-drawer__list">
         {
-          nav.map((item, idx) => (
+          nav.map((item) => (
             <li>
               <a href={item.href} class="mobile-drawer__link" data-nav-link data-drawer-link data-nav-section={item.href.slice(1)}>
-                <span class="mobile-drawer__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                 <span data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
+                <svg viewBox="0 0 36 20" width="36" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 10H34L25 1M34 10L25 19"/></svg>
               </a>
             </li>
           ))
@@ -87,17 +87,14 @@ const { nav, nameShort } = SITE;
       </ul>
     </nav>
     <div class="mobile-drawer__footer">
-      <a href="#contact" class="hero__cta hero__cta--primary mobile-drawer__cta" data-nav-link data-drawer-link>
-        <span data-i18n="contact.cta">{labels.es['contact.cta']}</span>
-        <span aria-hidden="true">→</span>
-      </a>
+      {contactLinks.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
     </div>
   </div>
-</div>
+</dialog>
 
 <script>
   import { translations } from '../data/translations';
-  import { projects, type Language } from '../data/work';
+  import { projects, projectPath, type ProjectId, type Language } from '../data/work';
 
   const LANG_STORAGE_KEY = 'portfolio-lang';
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]');
@@ -113,6 +110,14 @@ const { nav, nameShort } = SITE;
     const stored = localStorage.getItem(LANG_STORAGE_KEY);
     if (stored === 'es' || stored === 'en') savedLang = stored;
   } catch { /* Browser language remains usable when storage is unavailable. */ }
+  const fromCase = new URLSearchParams(location.search).get('lang');
+  if (fromCase === 'es' || fromCase === 'en') {
+    savedLang = fromCase;
+    try { localStorage.setItem(LANG_STORAGE_KEY, savedLang); } catch { /* Respect session-only browsing. */ }
+    const current = new URL(location.href);
+    current.searchParams.delete('lang');
+    history.replaceState(history.state, '', current.href);
+  }
   document.documentElement.setAttribute('lang', savedLang);
 
   function updateTranslations(lang: Language) {
@@ -124,11 +129,6 @@ const { nav, nameShort } = SITE;
       project.bullets[lang].forEach((bullet, idx) => {
         dict[`work.${id}.bullet.${idx}`] = bullet;
       });
-      if ('evidence' in project && project.evidence) {
-        project.evidence[lang].forEach((item, idx) => {
-          dict[`work.${id}.evidence.${idx}`] = item;
-        });
-      }
     });
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
@@ -140,11 +140,15 @@ const { nav, nameShort } = SITE;
       const key = el.dataset.i18nAriaLabel;
       if (key && dict[key]) el.setAttribute('aria-label', dict[key]);
     });
+    document.querySelectorAll<HTMLAnchorElement>('a[data-project-path],a[data-project-open]').forEach(link => {
+      const id = (link.dataset.projectPath || link.dataset.projectOpen) as ProjectId;
+      link.href = projectPath(id, lang);
+    });
     document.title = dict['meta.title'];
     document.querySelectorAll<HTMLMetaElement>('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(meta => { meta.content = dict['meta.description']; });
     document.querySelectorAll<HTMLMetaElement>('meta[property="og:title"], meta[name="twitter:title"]').forEach(meta => { meta.content = dict['meta.title']; });
-    document.querySelector<HTMLMetaElement>('meta[property="og:locale"]')?.setAttribute('content', lang === 'es' ? 'es_ES' : 'en_US');
-    document.querySelector<HTMLMetaElement>('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'es' ? 'en_US' : 'es_ES');
+    document.querySelector<HTMLMetaElement>('meta[property="og:locale"]')?.setAttribute('content', lang === 'es' ? 'es_EC' : 'en_US');
+    document.querySelector<HTMLMetaElement>('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'es' ? 'en_US' : 'es_EC');
     document.querySelectorAll<HTMLAnchorElement>('[data-scroll-tracker-link]').forEach(link => {
       const navKey = `nav.${link.dataset.scrollTrackerLink}`;
       if (dict[navKey]) link.setAttribute('aria-label', dict[navKey]);
@@ -189,46 +193,34 @@ const { nav, nameShort } = SITE;
       try { localStorage.setItem(LANG_STORAGE_KEY, newLang); } catch { /* Language switching must still work. */ }
       updateToggleUI(newLang);
       updateTranslations(newLang);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') {
+        document.querySelectorAll<HTMLElement>('.portfolio-band section, .mobile-drawer[open] nav').forEach(section => {
+          const rect = section.getBoundingClientRect();
+          if (rect.bottom > 0 && rect.top < innerHeight) {
+            section.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+          }
+        });
+      }
       document.dispatchEvent(new CustomEvent('portfolio:language-change'));
     });
   });
 
-  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+  const drawer = document.querySelector<HTMLDialogElement>('[data-mobile-drawer]')!;
   const menuButtons = document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]');
-  let drawerTrigger: HTMLButtonElement | null = null;
-  let prevBodyOverflow = '';
-
-  function setDrawerOpen(open: boolean) {
-    if (!drawer) return;
-    drawer.hidden = !open;
-    drawer.dataset.open = String(open);
-    menuButtons.forEach(btn => btn.setAttribute('aria-expanded', String(open)));
-    if (open) {
-      prevBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      drawer.querySelector<HTMLElement>('[data-drawer-close]')?.focus({ preventScroll: true });
-    } else {
-      document.body.style.overflow = prevBodyOverflow;
-      drawerTrigger?.focus({ preventScroll: true });
-      drawerTrigger = null;
-    }
-  }
-
-  menuButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      const isOpen = drawer ? !drawer.hidden : false;
-      drawerTrigger = btn;
-      setDrawerOpen(!isOpen);
-    });
+  const expanded = (value: boolean) => menuButtons.forEach(btn => btn.setAttribute('aria-expanded', String(value)));
+  menuButtons.forEach(btn => btn.addEventListener('click', () => {
+    drawer.showModal();
+    expanded(true);
+    drawer.querySelector<HTMLButtonElement>('[data-drawer-close]')?.focus({preventScroll: true});
+  }));
+  drawer.addEventListener('close', () => expanded(false));
+  drawer.addEventListener('click', event => {
+    if (event.target === drawer) drawer.close();
   });
-  drawer?.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach(el => {
-    el.addEventListener('click', () => setDrawerOpen(false));
+  drawer.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach(el => {
+    el.addEventListener('click', () => drawer.close());
   });
-  window.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && drawer && !drawer.hidden) setDrawerOpen(false);
-  });
-  const desktopMq = matchMedia('(min-width: 1025px)');
-  desktopMq.addEventListener('change', event => {
-    if (event.matches && drawer && !drawer.hidden) setDrawerOpen(false);
+  matchMedia('(min-width: 1101px)').addEventListener('change', event => {
+    if (event.matches && drawer.open) drawer.close();
   });
 </script>

@@ -1,0 +1,9 @@
+---
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { slugs } from '../../../data/work';
+
+export function getStaticPaths() {
+  return Object.entries(slugs).map(([id, slug]) => ({ params: { slug }, props: { id } }));
+}
+---
+<ProjectPage id={Astro.props.id} lang="en" />

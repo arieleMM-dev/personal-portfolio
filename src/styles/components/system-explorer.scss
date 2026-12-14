@@ -2,7 +2,7 @@
 
 .system-glyph { display: block; width: 100%; height: 100%; }
 .portfolio-band .about__grid { display: block; }
-.about__profile { display: grid; grid-template-columns: 1.3fr 1fr; align-items: start; gap: 1.3rem 4rem; margin-bottom: 4rem; }
+.about__profile { max-width: 58rem; margin-bottom: 4rem; }
 .portfolio-band .about__intro { max-width: 44ch; font-size: clamp(1.0625rem, 1.75vw, 1.32rem); line-height: 1.6; color: #d6e2ec; }
 .about__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; margin-top: 1.15rem; }
 .about__actions .availability { margin-top: 0; }
@@ -63,8 +63,6 @@
     .cv-editorial__arrow { transform: translate(2px, -2px); }
   }
 }
-.portfolio-band .about__facts { grid-column: 2; margin: 0; border-color: var(--line-color); padding-top: .85rem; }
-.portfolio-band .about__facts strong { color: #e6f0f8; }
 .architecture { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.65fr); gap: 2rem; align-items: stretch; }
 .architecture__navigation { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .architecture__intro { padding-block: .25rem 1.75rem; }
@@ -165,7 +163,6 @@ html[data-motion='paused'] .knowledge-visual * { animation-play-state: paused !i
 }
 @media (max-width: 650px) {
   .about__profile { display: block; margin-bottom: 3rem; }
-  .portfolio-band .about__facts { margin-top: 1.5rem; }
   .architecture { grid-template-columns: 1fr; gap: 1.25rem; }
   .architecture__intro h3 { max-width: none; }
   .architecture__steps { width: 100%; gap: .7rem; }

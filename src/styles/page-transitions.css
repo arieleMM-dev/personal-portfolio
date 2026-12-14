@@ -1,5 +1,6 @@
 /* Native document navigation: links, history and no-JS navigation stay intact. */
 @view-transition { navigation: auto; }
+::view-transition { pointer-events: none; }
 
 ::view-transition-old(root) {
   /* Keep the departing page opaque beneath the arrival. Fading both layers
@@ -10,6 +11,10 @@
 ::view-transition-new(root) {
   animation: portfolio-arrive 1600ms linear both;
   mix-blend-mode: normal;
+}
+html:has(.case-page, #work:target, #contact:target)::view-transition-new(root) {
+  animation-duration: 360ms;
+  animation-timing-function: ease-out;
 }
 @keyframes portfolio-arrive { from { opacity: 0; } to { opacity: 1; } }
 

@@ -1,5 +1,6 @@
 // Brand SVGs: Devicon v2.17.0 (MIT). Concept symbols are original line drawings.
 export const technologyIcons: Record<string, string> = {
+  Python: 'python', Rust: 'rust', Windows: 'windows11', Linux: 'linux',
   'Node.js': 'nodejs', TypeScript: 'typescript', Express: 'express',
   PostgreSQL: 'postgresql', MongoDB: 'mongodb', Vitest: 'vitest',
   Docker: 'docker', Git: 'git', 'GitHub Actions': 'githubactions',

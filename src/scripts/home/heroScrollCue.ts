@@ -9,6 +9,7 @@ export function initHeroScrollCue(): () => void {
     if (hidden === nextHidden) return;
     hidden = nextHidden;
     cue.classList.toggle('is-hidden', hidden);
+    cue.tabIndex = hidden ? -1 : 0;
     cue.setAttribute('aria-hidden', String(hidden));
   };
 

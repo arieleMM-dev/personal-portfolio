@@ -1,7 +1,5 @@
-import { technologyIcon, technologyIcons } from '../../data/technologies';
 import { translations } from '../../data/translations';
-import { projects, type Project, type Language } from '../../data/work';
-import { scrollTo } from '../lenis';
+import { projects, type ProjectId, type Project, type Language } from '../../data/work';
 
 export function initProjectGallery() {
   const dialog = document.querySelector<HTMLDialogElement>('#work-modal');
@@ -9,8 +7,6 @@ export function initProjectGallery() {
   const modal: HTMLDialogElement = dialog;
   const abort = new AbortController();
   const signal = abort.signal;
-  const body = modal.querySelector<HTMLElement>('#modal-body')!;
-  const gallery = modal.querySelector<HTMLElement>('#modal-gallery')!;
   const image = modal.querySelector<HTMLImageElement>('#modal-gallery-main-img')!;
   const thumbnails = modal.querySelector<HTMLElement>('#modal-gallery-thumbs')!;
   const viewport = modal.querySelector<HTMLElement>('#modal-gallery-viewport')!;
@@ -19,7 +15,7 @@ export function initProjectGallery() {
   const progress = modal.querySelector<HTMLElement>('#modal-gallery-progress')!;
   let zoomed = false;
   let touchStart: { x: number; y: number; id: number } | null = null;
-  let activeProject: Project | null = null;
+  const activeProject: Project = projects[modal.dataset.project as ProjectId];
   let index = 0;
   let returnFocus: HTMLElement | null = null;
   let previousOverflow = '';
@@ -51,6 +47,8 @@ export function initProjectGallery() {
     setZoom(false);
     imageError.hidden = true;
     viewport.classList.add('is-loading');
+    image.width = item.width;
+    image.height = item.height;
     image.src = item.image;
     if (image.complete) settleImage();
     progress.style.transform = `scaleX(${(index + 1) / activeProject.gallery.length})`;
@@ -60,7 +58,7 @@ export function initProjectGallery() {
     thumbnails.querySelectorAll<HTMLButtonElement>('button').forEach((button, i) => {
       button.classList.toggle('is-active', i === index);
       button.setAttribute('aria-pressed', String(i === index));
-      button.setAttribute('aria-label', activeProject!.gallery[i].description[language()]);
+      button.setAttribute('aria-label', activeProject.gallery[i].description[language()]);
       if (i === index) {
         const left = button.offsetLeft - thumbnails.offsetLeft;
         if (left < thumbnails.scrollLeft || left + button.offsetWidth > thumbnails.scrollLeft + thumbnails.clientWidth) {
@@ -70,141 +68,25 @@ export function initProjectGallery() {
     });
   }
 
-  function renderCase() {
-    if (!activeProject) return;
-    const lang = language();
-    setText('#modal-title', activeProject.displayTitle[lang]);
-    setText('#modal-short', activeProject.short[lang]);
-    setText('#modal-outcome', activeProject.outcome[lang]);
-    setText('#modal-status', translations[lang][`work.status.${activeProject.status}`]);
-    const cover = modal.querySelector<HTMLElement>('#modal-cover')!;
-    const activeId = activeProject ? (Object.keys(projects) as (keyof typeof projects)[]).find(key => projects[key] === activeProject) : undefined;
-    const sourceCover = (activeId ? document.querySelector(`[data-project-id="${activeId}"] [data-cover-content]`) : null) ?? returnFocus?.querySelector('[data-cover-content]');
-    if (sourceCover) {
-      cover.replaceChildren(sourceCover.cloneNode(true));
-    } else if (activeProject.image) {
-      const img = document.createElement('img');
-      img.src = activeProject.image;
-      img.alt = '';
-      cover.replaceChildren(img);
-    } else {
-      const placeholder = document.createElement('div');
-      placeholder.className = 'work-modal__placeholder';
-      placeholder.textContent = activeProject.displayTitle[lang];
-      cover.replaceChildren(placeholder);
-    }
-    const repoLink = modal.querySelector<HTMLAnchorElement>('#modal-repo');
-    if (repoLink) {
-      if (activeProject.repoUrl) {
-        repoLink.href = activeProject.repoUrl;
-        repoLink.hidden = false;
-      } else {
-        repoLink.hidden = true;
-      }
-    }
-    const coverButton = modal.querySelector<HTMLButtonElement>('.work-modal__cover')!;
-    const hasScreens = activeProject.gallery.length > 0;
-    coverButton.setAttribute('aria-disabled', String(!hasScreens));
-    coverButton.tabIndex = hasScreens ? 0 : -1;
-    coverButton.setAttribute('aria-label', hasScreens ? translations[lang]['work.gallery'] : activeProject.displayTitle[lang]);
-    viewport.setAttribute('aria-label', lang === 'es' ? 'Imagen del proyecto' : 'Project image');
-    setZoom(zoomed);
-    const bullets = modal.querySelector<HTMLElement>('#modal-bullets')!;
-    bullets.replaceChildren(...activeProject.bullets[lang].map(text => {
-      const li = document.createElement('li');
-      li.textContent = text;
-      return li;
-    }));
-    const tags = modal.querySelector<HTMLElement>('#modal-tags')!;
-    tags.replaceChildren(...activeProject.tags.map(text => {
-      const li = document.createElement('li');
-      li.translate = false;
-      if (Object.hasOwn(technologyIcons, text)) {
-        const icon = document.createElement('span');
-        icon.className = 'tech-icon';
-        icon.setAttribute('aria-hidden', 'true');
-        icon.style.setProperty('--tech-icon', `url('${technologyIcon(text)}')`);
-        li.append(icon);
-      } else {
-        li.className = 'tech-list__plain';
-      }
-      const label = document.createElement('span');
-      label.textContent = text;
-      li.append(label);
-      return li;
-    }));
-    modal.querySelector('[data-modal-close]')?.setAttribute('aria-label', lang === 'es' ? 'Cerrar proyecto' : 'Close project');
-    modal.querySelector('#modal-gallery-prev')?.setAttribute('aria-label', lang === 'es' ? 'Imagen anterior' : 'Previous image');
-    modal.querySelector('#modal-gallery-next')?.setAttribute('aria-label', lang === 'es' ? 'Imagen siguiente' : 'Next image');
-  }
-
-  document.querySelectorAll<HTMLButtonElement>('[data-project-open]').forEach(button => {
-    button.addEventListener('click', () => {
-      const id = button.dataset.projectOpen;
-      if (!id || !Object.hasOwn(projects, id)) return;
-      const project: Project = projects[id as keyof typeof projects];
-      activeProject = project;
-      touchStart = null;
-      returnFocus = button;
-      body.hidden = false;
-      gallery.hidden = true;
-      index = 0;
-      renderCase();
-      thumbnails.replaceChildren(...project.gallery.map((item, i) => {
-        const thumb = document.createElement('button');
-        thumb.type = 'button';
-        thumb.className = 'work-modal__thumb';
-        thumb.dataset.index = String(i);
-        const img = document.createElement('img');
-        img.src = item.image;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.width = 85;
-        img.height = 52;
-        img.decoding = 'async';
-        thumb.append(img);
-        thumb.setAttribute('aria-label', item.description[language()]);
-        return thumb;
-      }));
-      previousOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
+  document.querySelectorAll<HTMLAnchorElement>('a[data-screen]').forEach(link=>{
+    link.addEventListener('click',event=>{
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      index=Number(link.dataset.screen);
+      returnFocus=link;
+      previousOverflow=document.body.style.overflow;
+      document.body.style.overflow='hidden';
       modal.showModal();
-      modal.scrollTop = 0;
-    }, { signal });
+      renderImage();
+    },{signal});
   });
-  modal.querySelector('[data-modal-close]')?.addEventListener('click', () => modal.close(), { signal });
-  modal.querySelector('[data-modal-contact]')?.addEventListener('click', () => {
-    returnFocus = null;
-    modal.close();
-    const contact = document.querySelector<HTMLElement>('#contact');
-    if (contact) {
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      scrollTo(contact, { duration: reduced ? 0 : 1.4, offset: parseFloat(getComputedStyle(contact).paddingTop) || 0, hash: '#contact' });
-    }
-  }, { signal });
-  modal.addEventListener('click', event => {
-    // A backdrop click closes the dialog; empty space inside it does not.
-    if (event.target !== modal) return;
-    const bounds = modal.getBoundingClientRect();
-    if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) modal.close();
-  }, { signal });
-  modal.addEventListener('close', () => {
-    document.body.style.overflow = previousOverflow;
-    returnFocus?.focus({ preventScroll: true });
-  }, { signal });
-  modal.querySelectorAll('[data-open-gallery]').forEach(button => button.addEventListener('click', () => {
-    if (!activeProject?.gallery.length) return;
-    body.hidden = true;
-    gallery.hidden = false;
-    renderImage();
-    modal.scrollTop = 0;
-    modal.querySelector<HTMLButtonElement>('#modal-gallery-back')?.focus({ preventScroll: true });
-  }, { signal }));
-  modal.querySelector('#modal-gallery-back')?.addEventListener('click', () => {
-    gallery.hidden = true;
-    body.hidden = false;
-    modal.querySelector<HTMLButtonElement>('.work-modal__cover')?.focus({ preventScroll: true });
-  }, { signal });
+  modal.querySelector('#modal-gallery-back')?.addEventListener('click',()=>modal.close(),{signal});
+  modal.addEventListener('click',event=>{if(event.target===modal)modal.close();},{signal});
+  modal.addEventListener('close',()=>{
+    document.body.style.overflow=previousOverflow;
+    returnFocus?.focus({preventScroll:true});
+  },{signal});
+
   function navigate(direction: number) {
     const count = activeProject?.gallery.length ?? 0;
     if (!count) return;
@@ -234,15 +116,11 @@ export function initProjectGallery() {
     if (!zoomed && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) navigate(dx < 0 ? 1 : -1);
   }, { signal, passive: true });
   modal.addEventListener('keydown', event => {
-    if (gallery.hidden || zoomed || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (zoomed || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       navigate(event.key === 'ArrowRight' ? 1 : -1);
     }
-  }, { signal });
-  document.addEventListener('portfolio:language-change', () => {
-    renderCase();
-    if (!gallery.hidden) renderImage();
   }, { signal });
   return () => {
     if (modal.open) modal.close();

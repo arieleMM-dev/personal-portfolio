@@ -1,17 +1,5 @@
 export const columns = [
-  {
-    titleKey: 'expertise.col1.title',
-    descKey: 'expertise.col1.desc',
-    techs: ['Node.js', 'TypeScript', 'Express', 'REST APIs'],
-  },
-  {
-    titleKey: 'expertise.col2.title',
-    descKey: 'expertise.col2.desc',
-    techs: ['PostgreSQL', 'MongoDB', 'Vitest'],
-  },
-  {
-    titleKey: 'expertise.col3.title',
-    descKey: 'expertise.col3.desc',
-    techs: ['Docker', 'Git', 'GitHub Actions'],
-  },
+  { key: 'expertise.col1', example: 'helpdesk' as const, techs: ['TypeScript', 'Node.js', 'Express'] },
+  { key: 'expertise.col2', example: 'jirah' as const, techs: ['PostgreSQL', 'Prisma ORM', 'MongoDB'] },
+  { key: 'expertise.col3', example: 'pos' as const, techs: ['Vitest', 'Git', 'Docker', 'GitHub Actions'] },
 ];

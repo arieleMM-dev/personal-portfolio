@@ -21,11 +21,11 @@ const DIRECTIONS = [
 
 const CONFIG = {
   hero: {
-    introDelay: 0.15,
+    introDelay: 0.04,
     headerDuration: 0.8,
-    lettersDuration: 1.1,
-    lettersStagger: 0.045,
-    subtitleDuration: 1,
+    lettersDuration: 0.84,
+    lettersStagger: 0.032,
+    subtitleDuration: 0.65,
     dotScale: 1.8,
     dotDuration: 0.3,
     dotElasticDuration: 0.5,
@@ -54,9 +54,10 @@ export function initHome() {
   let heroScene: HeroSceneController | null = null;
   let heroScroll = 0;
   let disposed = false;
-  if (heroCanvas) {
+  let sceneObserver: IntersectionObserver | undefined;
+  function loadScene(canvas: HTMLCanvasElement) {
     void import('../webgl/heroScene')
-      .then((module) => disposed ? null : module.initHeroScene(heroCanvas))
+      .then((module) => disposed ? null : module.initHeroScene(canvas))
       .then((controller) => {
         if (disposed) controller?.destroy();
         else { heroScene = controller; heroScene?.setScrollProgress(heroScroll); }
@@ -64,6 +65,23 @@ export function initHome() {
       .catch((error: unknown) => {
         console.warn('Hero background could not load; the page remains available.', error);
       });
+  }
+  if (heroCanvas) {
+    if (location.hash && location.hash !== '#home') {
+      sceneObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || disposed) return;
+        sceneObserver?.disconnect();
+        loadScene(heroCanvas);
+      }, { rootMargin: '150px' });
+      // Native fragment navigation completes after the page load event.
+      const observeHero = () => requestAnimationFrame(() => {
+        if (!disposed) sceneObserver?.observe(heroCanvas);
+      });
+      if (document.readyState === 'complete') observeHero();
+      else window.addEventListener('load', observeHero, { once: true, signal: events.signal });
+    } else {
+      loadScene(heroCanvas);
+    }
   }
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const contentMedia = gsap.matchMedia();
@@ -100,7 +118,7 @@ export function initHome() {
           stagger: { each: CONFIG.hero.lettersStagger, from: 'random' },
           ease: 'power3.out',
         },
-        0.2,
+        0.06,
       );
     }
 
@@ -114,7 +132,7 @@ export function initHome() {
           duration: CONFIG.hero.subtitleDuration,
           ease: 'power2.out',
         },
-        '-=0.35',
+        0.38,
       );
     }
 
@@ -126,11 +144,11 @@ export function initHome() {
         {
           opacity: 1,
           y: 0,
-          duration: 0.75,
-          stagger: 0.1,
+          duration: 0.6,
+          stagger: 0.06,
           ease: 'power2.out',
         },
-        '-=0.55',
+        0.58,
       );
     }
 
@@ -141,6 +159,10 @@ export function initHome() {
         start: `bottom top+=${CONFIG.stickyHeader.offset}`,
         end: 'bottom top',
         onEnter: () => {
+          if (header) {
+            header.inert = true;
+            header.setAttribute('aria-hidden', 'true');
+          }
           headerSticky.inert = false;
           headerSticky.setAttribute('aria-hidden', 'false');
           gsap.to(headerSticky, {
@@ -153,6 +175,10 @@ export function initHome() {
           headerSticky.classList.add('is-active');
         },
         onLeaveBack: () => {
+          if (header) {
+            header.inert = false;
+            header.removeAttribute('aria-hidden');
+          }
           if (headerSticky.contains(document.activeElement)) {
             header?.querySelector<HTMLElement>('[data-nav-link]')?.focus({ preventScroll: true });
           }
@@ -179,18 +205,19 @@ export function initHome() {
         e.preventDefault();
         
         if (href === '#home') {
-          scrollTo(0, { duration: reducedMotion ? 0 : 2, hash: href, focus: e.detail === 0 });
+          scrollTo(0, { duration: reducedMotion ? 0 : 1.2, hash: href, focus: e.detail === 0 });
           return;
         }
 
         const target = document.querySelector<HTMLElement>(href);
         if (!target) return;
 
-        scrollTo(target, { duration: reducedMotion ? 0 : 2, offset: parseFloat(getComputedStyle(target).paddingTop) || 0, hash: href, focus: e.detail === 0 });
+        scrollTo(target, { duration: reducedMotion ? 0 : 1.2, offset: parseFloat(getComputedStyle(target).paddingTop) || 0, hash: href, focus: e.detail === 0 });
       }, { signal: events.signal });
     });
 
-    if (reducedMotion) introTl.progress(1);
+    introTl.set(letters, { clearProps: 'filter,willChange' });
+    if (reducedMotion || (location.hash && location.hash !== '#home')) introTl.progress(1);
     initContentAnimations(contentMedia);
     ScrollTrigger.create({ trigger: '#home', start: 'top top', end: 'bottom top',
       onUpdate: self => { heroScroll = self.progress; heroScene?.setScrollProgress(heroScroll); },
@@ -205,6 +232,7 @@ export function initHome() {
 
   return () => {
     disposed = true;
+    sceneObserver?.disconnect();
     events.abort();
     ctx.revert(); // Cleans up all GSAP timelines and ScrollTriggers created in this context
     heroScene?.destroy();
@@ -228,7 +256,6 @@ function initContentAnimations(media: gsap.MatchMedia) {
     const conditions = context.conditions!;
     if (conditions.reduced) {
       gsap.set('[data-reveal]', { clearProps: 'opacity,transform' });
-      gsap.set('[data-timeline-progress]', { clearProps: 'transform' });
       return;
     }
     // Scroll-linked rather than one-shot: the entrance also reverses on the way back.
@@ -238,10 +265,7 @@ function initContentAnimations(media: gsap.MatchMedia) {
         scrollTrigger: { trigger: element, start: 'top 96%', end: 'top 68%', scrub: 0.6, invalidateOnRefresh: true },
       });
     });
-    gsap.fromTo('[data-timeline-progress]', { scaleY: 0 }, {
-      scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: '[data-timeline]', start: 'top 75%', end: 'bottom 65%', scrub: 0.7, invalidateOnRefresh: true },
-    });
+
   });
 }
 
@@ -300,6 +324,6 @@ function initBackToTop(signal: AbortSignal) {
   });
 
   btn.addEventListener('click', (event) => {
-    scrollTo(0, { duration: 1.5, hash: '#home', focus: event.detail === 0 });
+    scrollTo(0, { duration: 1.2, hash: '#home', focus: event.detail === 0 });
   }, { signal });
 }

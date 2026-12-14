@@ -1,30 +1,24 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { translations } from '../../data/translations';
-import { projects, projectOrder, type Language, type Project } from '../../data/work';
+import { isAmbientPaused } from '../motion';
 
-const STEP_HOLD_MS = 4800;
+const STEP_HOLD_MS = 7500;
 
 export function initProjectCarousel() {
   const root = document.querySelector<HTMLElement>('[data-project-carousel]');
   const stage = root?.querySelector<HTMLOListElement>('[data-project-stage]');
   if (!root || !stage) return () => {};
 
+  // This component can start before the rest of the home animations.
+  gsap.registerPlugin(ScrollTrigger);
   const slides = [...stage.querySelectorAll<HTMLElement>('[data-carousel-slide]')];
-  const cards = slides.map(slide => slide.querySelector<HTMLButtonElement>('[data-project-open]')!);
+  const cards = slides.map(slide => slide.querySelector<HTMLAnchorElement>('[data-project-open]')!);
+  const meters = slides.map(slide => slide.querySelector<HTMLElement>('.work__elapsed'));
   const viewBtn = root.querySelector<HTMLButtonElement>('[data-project-view]');
   const viewLabel = viewBtn?.querySelector('span');
-  const prevBtn = root.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-  const nextBtn = root.querySelector<HTMLButtonElement>('[data-carousel-next]');
-  const counterEl = root.querySelector<HTMLElement>('[data-carousel-counter]');
-  const progressBar = root.querySelector<HTMLElement>('[data-carousel-progress]');
-  const infoPanel = root.querySelector<HTMLElement>('[data-carousel-spotlight]');
-  const infoStatus = infoPanel?.querySelector<HTMLElement>('[data-spotlight-status]');
-  const infoTitle = infoPanel?.querySelector<HTMLElement>('[data-spotlight-title]');
-  const infoShort = infoPanel?.querySelector<HTMLElement>('[data-spotlight-short]');
-  const infoTraits = infoPanel?.querySelector<HTMLElement>('[data-spotlight-traits]');
-  const infoRepo = infoPanel?.querySelector<HTMLAnchorElement>('[data-spotlight-repo]');
-  const infoOpen = infoPanel?.querySelector<HTMLButtonElement>('[data-spotlight-open]');
-  const dialog = document.querySelector<HTMLDialogElement>('#work-modal');
+  const captions = [...root.querySelectorAll<HTMLElement>('[data-caption]')];
+  const showcase = root.querySelector<HTMLElement>('.work__showcase')!;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
@@ -45,44 +39,11 @@ export function initProjectCarousel() {
   let drag: { pointer: number; x: number; y: number; position: number; moving: boolean } | null = null;
   let suppressClickUntil = 0;
 
-  const getLang = (): Language => (document.documentElement.lang === 'en' ? 'en' : 'es');
-
-  function updateSpotlight() {
-    const id = projectOrder[selection];
-    const project: Project = projects[id];
-    const lang = getLang();
-    if (!project) return;
-
-    if (counterEl) {
-      counterEl.textContent = `${String(selection + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}`;
-    }
-    if (infoStatus) infoStatus.textContent = translations[lang][`work.status.${project.status}`];
-    if (infoTitle) infoTitle.textContent = project.displayTitle[lang];
-    if (infoShort) infoShort.textContent = project.short[lang];
-    if (infoTraits) {
-      const traits = project.evidence?.[lang] ?? project.tags.slice(0, 4);
-      infoTraits.replaceChildren(...traits.map(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        return li;
-      }));
-    }
-    if (infoRepo) {
-      if (project.repoUrl) {
-        infoRepo.href = project.repoUrl;
-        infoRepo.hidden = false;
-      } else {
-        infoRepo.hidden = true;
-      }
-    }
-    if (infoOpen) {
-      infoOpen.dataset.projectOpen = id;
-    }
-  }
+  const getLang = () => document.documentElement.lang === 'en' ? 'en' : 'es';
 
   function draw() {
     if (root!.dataset.view !== 'carousel') return;
-    const radius = Math.min(420, Math.max(150, width * 0.36));
+    const radius = width * (width < 600 ? 0.52 : 0.396);
     const depthRadius = Math.min(240, width * 0.28);
 
     slides.forEach((slide, index) => {
@@ -95,7 +56,7 @@ export function initProjectCarousel() {
       // Same horizontal axis (y = 0) with clean depth shading and zero foreground bleed-through.
       const x = side * radius;
       const z = (depth - 1) * depthRadius;
-      const turn = -side * 34;
+      const turn = -side * 29;
       const scale = 0.84 + 0.16 * Math.max(0, (depth + 1) / 2);
       const shade = 0.34 + 0.66 * Math.pow((depth + 1) / 2, 1.25);
       const frontOpacity = depth > -0.15 ? 1 : gsap.utils.clamp(0, 1, (depth + 0.7) / 0.55);
@@ -108,7 +69,7 @@ export function initProjectCarousel() {
       slide.style.setProperty('--carousel-shade', String(shade));
       slide.style.zIndex = String(Math.round(100 + depth * 100));
       slide.toggleAttribute('data-reachable', depth > -0.15 && absDist < 1.85);
-      slide.toggleAttribute('data-distant', frontOpacity < 0.05);
+      slide.toggleAttribute('data-distant', frontOpacity < 0.05 && !slide.contains(document.activeElement));
     });
   }
 
@@ -116,18 +77,23 @@ export function initProjectCarousel() {
     const index = gsap.utils.wrap(0, count, Math.round(position));
     if (index === selection && !force) return;
     selection = index;
+    root!.dataset.feature = slides[index].dataset.projectId;
     slides.forEach((slide, i) => {
       const active = i === selection;
       slide.dataset.current = String(active);
       cards[i].tabIndex = active || root!.dataset.view === 'list' ? 0 : -1;
     });
-    updateSpotlight();
+    captions.forEach((caption, i) => {
+      caption.toggleAttribute('inert', i !== selection);
+      caption.dataset.active = String(i === selection);
+    });
   }
 
   function stepTo(position: number, focusCard = false) {
+    meters[selection]?.style.removeProperty('transform');
     select(position, true);
     elapsedMs = 0;
-    if (progressBar) progressBar.style.transform = 'scaleX(0)';
+
     gsap.killTweensOf(orbit);
     const target = orbit.position + offset(selection, orbit.position);
     if (reduced.matches || root!.dataset.view === 'list') {
@@ -141,29 +107,32 @@ export function initProjectCarousel() {
         onUpdate: draw,
       });
     }
-    if (focusCard) cards[selection].focus({ preventScroll: true });
+    if (focusCard) {
+      slides[selection].removeAttribute('data-distant');
+      cards[selection].focus({ preventScroll: true });
+    }
   }
 
   function tick(_time: number, delta: number) {
     if (gsap.isTweening(orbit) || drag) return;
     const focused = document.activeElement;
     const hasKeyboardFocus = focused instanceof HTMLElement && root!.contains(focused) && focused.matches(':focus-visible');
-    if (hovered || hasKeyboardFocus) return;
+    if (hovered || hasKeyboardFocus || flight) return;
 
     elapsedMs += Math.min(delta, 80);
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${Math.min(1, elapsedMs / STEP_HOLD_MS)})`;
-    }
+    const meter = meters[selection];
+    if (meter) meter.style.transform = `scaleX(${elapsedMs / STEP_HOLD_MS})`;
+
     if (elapsedMs >= STEP_HOLD_MS) {
       stepTo(selection + 1);
     }
   }
 
   function syncTimer() {
-    const canAdvance = root!.dataset.view === 'carousel' && !reduced.matches && onScreen && !document.hidden && !dialog?.open;
+    const canAdvance = root!.dataset.view === 'carousel' && !reduced.matches && !isAmbientPaused() && onScreen && !document.hidden;
     if (!canAdvance) {
       elapsedMs = 0;
-      if (progressBar) progressBar.style.transform = 'scaleX(0)';
+      meters[selection]?.style.removeProperty('transform');
     }
     if (canAdvance !== ticking) {
       ticking = canAdvance;
@@ -176,6 +145,8 @@ export function initProjectCarousel() {
   function updateView() {
     const list = listRequested || reduced.matches;
     root!.dataset.view = list ? 'list' : 'carousel';
+    if (list) stage!.removeAttribute('aria-describedby');
+    else stage!.setAttribute('aria-describedby','carousel-help');
     width = stage!.clientWidth;
     if (viewBtn) {
       viewBtn.hidden = reduced.matches;
@@ -189,12 +160,13 @@ export function initProjectCarousel() {
     orbit.position = selection;
     select(selection, true);
     syncTimer();
+    ScrollTrigger.refresh(true);
   }
 
-  // Clicking a side card brings it to the center first; clicking the active card opens the modal.
+  // Clicking a side card brings it to the center first; clicking the active card opens its project page.
   cards.forEach((card, idx) => {
     card.addEventListener('click', event => {
-      if (root!.dataset.view !== 'carousel') return;
+      if (root!.dataset.view !== 'carousel' || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (performance.now() < suppressClickUntil) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -208,23 +180,92 @@ export function initProjectCarousel() {
     }, { signal, capture: true });
   });
 
-  viewBtn?.addEventListener('click', () => { listRequested = !listRequested; updateView(); }, { signal });
-  prevBtn?.addEventListener('click', () => stepTo(selection - 1), { signal });
-  nextBtn?.addEventListener('click', () => stepTo(selection + 1), { signal });
+  // Measure both layouts once. Only the artwork travels, so focus and click
+  // targets stay on the real controls and the carousel keeps its selection.
+  const measure = () => {
+    const box = showcase.getBoundingClientRect();
+    return {
+      height: box.height,
+      items: cards.map((card, i) => {
+        const rect = card.getBoundingClientRect();
+        const style = getComputedStyle(slides[i]);
+        return {
+          x: rect.left - box.left + rect.width / 2,
+          y: rect.top - box.top + rect.height / 2,
+          w: rect.width, h: rect.height,
+          opacity: Number(style.opacity), filter: style.filter,
+        };
+      }),
+    };
+  };
+  let flight: gsap.core.Timeline | undefined;
+  const finishFlight = () => flight?.progress(1);
+  viewBtn?.addEventListener('click', () => {
+    finishFlight();
+    const animate = !reduced.matches && !isAmbientPaused();
+    const before = animate ? measure() : null;
+    listRequested = !listRequested;
+    updateView();
+    if (!before) return;
+
+    const after = measure();
+    const layer = document.createElement('div');
+    layer.className = 'work__flight';
+    layer.setAttribute('aria-hidden', 'true');
+    showcase.append(layer);
+    const content = [stage, root.querySelector<HTMLElement>('.work__captions')!];
+    const direction = listRequested ? 1 : -1;
+    const centerX = width / 2;
+    const centerY = Math.min(before.height, after.height, width * .62) * .37;
+    flight = gsap.timeline({ onComplete() {
+      layer.remove();
+      gsap.set(showcase, { clearProps: 'height,pointerEvents' });
+      gsap.set(content, { clearProps: 'opacity' });
+      flight = undefined;
+      ScrollTrigger.refresh(true);
+    } });
+    gsap.set(showcase, { height: before.height, pointerEvents: 'none' });
+    gsap.set(content, { opacity: 0 });
+    flight.to(showcase, { height: after.height, duration: .87, ease: 'power3.inOut' }, 0);
+
+    cards.forEach((card, i) => {
+      const from = before.items[i], to = after.items[i];
+      const art = card.firstElementChild!.cloneNode(true) as HTMLElement;
+      layer.append(art);
+      const position = (item: typeof from) => ({
+        x: item.x - to.w / 2, y: item.y - to.h / 2,
+        scaleX: item.w / to.w, scaleY: item.h / to.h,
+        opacity: item.opacity, filter: item.filter,
+      });
+      const phase = (i - selection + count) % count;
+      const angle = phase * 2 * Math.PI / count;
+      const stagger = phase * .038;
+      gsap.set(art, { width: to.w, height: to.h, ...position(from), zIndex: count - phase });
+      flight!.to(art, {
+        x: centerX - to.w / 2 + Math.sin(angle) * width * .14,
+        y: centerY - to.h / 2 - Math.cos(angle) * centerY * .4,
+        rotation: direction * (18 + phase * 9), scale: .48,
+        opacity: .87, duration: .36, ease: 'power2.in',
+      }, stagger).to(art, {
+        ...position(to), rotation: 0, duration: .54, ease: 'power3.out',
+      }, stagger + .36);
+    });
+    flight.to(content, { opacity: 1, duration: .23 }, .8)
+      .to(layer, { opacity: 0, duration: .16 }, .87);
+  }, { signal });
+  window.addEventListener('resize', finishFlight, { signal });
+  document.addEventListener('portfolio:motion-change', () => { finishFlight(); syncTimer(); }, { signal });
 
   root.addEventListener('keydown', event => {
-    if (root!.dataset.view === 'list' || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (root!.dataset.view === 'list' || !showcase.contains(event.target as Node) || event.altKey || event.ctrlKey || event.metaKey) return;
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!step) return;
     event.preventDefault();
-    stepTo(selection + step, stage!.contains(document.activeElement));
+    stepTo(selection + step, true);
   }, { signal });
 
-  const pauseZone = [stage, infoPanel].filter((el): el is HTMLElement => Boolean(el));
-  pauseZone.forEach(zone => {
-    zone.addEventListener('pointerenter', () => { hovered = true; }, { signal });
-    zone.addEventListener('pointerleave', () => { hovered = false; }, { signal });
-  });
+  showcase.addEventListener('pointerenter', event => { hovered = event.pointerType === 'mouse'; }, { signal });
+  showcase.addEventListener('pointerleave', () => { hovered = false; }, { signal });
 
   stage.addEventListener('pointerdown', event => {
     if (root!.dataset.view === 'list' || !event.isPrimary || event.button !== 0) return;
@@ -277,25 +318,16 @@ export function initProjectCarousel() {
   }, { threshold: [0, 0.15] });
   viewport.observe(stage);
 
-  const modalState = new MutationObserver(() => { syncTimer(); });
-  if (dialog) modalState.observe(dialog, { attributes: true, attributeFilter: ['open'] });
 
-  reduced.addEventListener('change', updateView, { signal });
+  reduced.addEventListener('change', () => { finishFlight(); updateView(); }, { signal });
   document.addEventListener('visibilitychange', syncTimer, { signal });
-  document.addEventListener('portfolio:language-change', () => {
-    updateSpotlight();
-    if (viewBtn && viewLabel) {
-      const key = root!.dataset.view === 'list' ? 'work.carouselView' : 'work.indexView';
-      viewLabel.textContent = translations[getLang()][key];
-    }
-  }, { signal });
 
   updateView();
   return () => {
+    finishFlight();
     events.abort();
     resize.disconnect();
     viewport.disconnect();
-    modalState.disconnect();
     gsap.ticker.remove(tick);
     gsap.killTweensOf(orbit);
   };

@@ -4,49 +4,45 @@ import SystemGlyph from './SystemGlyph.astro';
 interface Props { kind: 'backend' | 'testing' | 'architecture' }
 const { kind } = Astro.props;
 const copy = translations.es;
+const inventory = [
+  { value: 10, key: 'saved' },
+  { value: 10, key: 'rejected' },
+  { value: 0, key: 'remaining' },
+] as const;
 ---
-<div class={`knowledge-visual knowledge-visual--${kind}`} data-ambient-motion aria-hidden="true">
-  {kind === 'backend' && <>
-    <div class="knowledge-endpoint">
-      <div class="knowledge-endpoint__head"><i></i><span>API Request</span></div>
-      <code class="knowledge-endpoint__route"><b>POST</b> /api/v1/sales</code>
-      <code class="knowledge-endpoint__payload">Authorization: Bearer<br />Idempotency-Key: k9a2<br />{'{'} sku: "A-01", qty: 3 {'}'}</code>
-      <div class="knowledge-endpoint__result"><span></span><code>201 Created · 18ms</code></div>
-    </div>
-    <div class="knowledge-pipeline">
-      <span class="knowledge-pipeline__label">MIDDLEWARE · NODE.JS / TS</span>
-      <strong data-i18n="visual.newRecord">Flujo de petición</strong>
-      <div class="knowledge-pipeline__step"><i>01</i><span data-i18n="visual.pipeAuth">Auth JWT + Permisos RBAC</span><b>OK</b></div>
-      <div class="knowledge-pipeline__step"><i>02</i><span data-i18n="visual.pipeSchema">Validación de esquema</span><b>OK</b></div>
-      <div class="knowledge-pipeline__step"><i>03</i><span data-i18n="visual.pipeIdem">Control de idempotencia</span><b>OK</b></div>
-      <div class="knowledge-pipeline__step"><i>04</i><span data-i18n="visual.pipeTx">Transacción atómica SQL</span><b>TX</b></div>
-    </div>
-    <div class="knowledge-receipt">
-      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 12 4 4L19 6"/></svg></span>
-      <div><strong data-i18n="visual.saved">Errores centralizados</strong><small>400 · 401 · 403 · 409</small></div>
-    </div>
-    <div class="knowledge-visual__foot" data-i18n="visual.backend.flow">Auth → validación → transacción → respuesta</div>
-  </>}
-  {kind === 'testing' && <>
-    <div class="knowledge-validation">
-      <div class="knowledge-validation__bar"><i></i><i></i><i></i><span>vitest · prisma migrate</span></div>
-      <div class="knowledge-validation__heading"><span class="knowledge-validation__symbol" style="--tech-icon:url('/assets/technologies/vitest.svg')"></span><strong data-i18n="knowledge.testing.cases">Pruebas automatizadas</strong></div>
-      <code class="knowledge-validation__record"><span>$</span> prisma migrate deploy<br /><span>$</span> vitest run <b>--coverage</b></code>
-      <div class="knowledge-validation__checks">
-        {['valid','invalid','edge'].map((check,i) => <div style={`--check:${i}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 12 4 4L19 6"/></svg><span data-i18n={`knowledge.testing.${check}`}>{copy[`knowledge.testing.${check}`]}</span></div>)}
+<div class={`knowledge-visual knowledge-visual--${kind}`} data-ambient-motion>
+  {kind === 'backend' && (
+    <figure class="stock-proof">
+      <figcaption data-i18n="knowledge.inventory.title">{copy['knowledge.inventory.title']}</figcaption>
+      <div class="stock-proof__total"><strong>20</strong><span data-i18n="knowledge.inventory.attempts">{copy['knowledge.inventory.attempts']}</span></div>
+      <div class="stock-proof__units" aria-hidden="true">
+        {Array.from({ length: 20 }, (_, i) => <i class:list={{ 'is-recorded': i < 10 }} />)}
       </div>
-    </div>
-    <div class="knowledge-visual__foot" data-i18n="visual.verified">Pruebas unitarias, HTTP y E2E</div>
-  </>}
-  {kind === 'architecture' && <>
-    <div class="knowledge-module">
-      <span class="knowledge-module__spine"></span>
-      {['interface','domain','persistence'].map((layer,i) => <div class={`knowledge-module__layer knowledge-module__layer--${i}`} style={`--layer:${i}`}>
-        <SystemGlyph kind={(['client','logic','data'] as const)[i]} />
-        <div><span data-i18n={`knowledge.layer.${layer}`}>{copy[`knowledge.layer.${layer}`]}</span><small data-i18n={`knowledge.layer.${layer}.detail`}>{copy[`knowledge.layer.${layer}.detail`]}</small></div>
-        <b></b>
-      </div>)}
-    </div>
-    <div class="knowledge-visual__foot" data-i18n="knowledge.architecture.boundaries">Docker · GitHub Actions · Documentación</div>
-  </>}
+      <dl class="stock-proof__result">
+        {inventory.map(({value, key}) => (
+          <div><dt data-i18n={`knowledge.inventory.${key}`}>{copy[`knowledge.inventory.${key}`]}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+    </figure>
+  )}
+  {kind === 'testing' && (
+    <figure class="report-proof">
+      <figcaption data-i18n="knowledge.report.title">{copy['knowledge.report.title']}</figcaption>
+      <dl>
+        <div><dt><code>analisis.html</code></dt><dd data-i18n="knowledge.report.html">{copy['knowledge.report.html']}</dd></div>
+        <div><dt><code>analisis.json</code></dt><dd data-i18n="knowledge.report.json">{copy['knowledge.report.json']}</dd></div>
+      </dl>
+      <p data-i18n="knowledge.report.note">{copy['knowledge.report.note']}</p>
+    </figure>
+  )}
+  {kind === 'architecture' && (
+    <ol class="load-proof">
+      {['interface', 'domain', 'persistence'].map((layer, i) => (
+        <li style={`--layer:${i}`}>
+          <SystemGlyph kind={(['client', 'logic', 'data'] as const)[i]} />
+          <div><strong data-i18n={`knowledge.layer.${layer}`}>{copy[`knowledge.layer.${layer}`]}</strong><span data-i18n={`knowledge.layer.${layer}.detail`}>{copy[`knowledge.layer.${layer}.detail`]}</span></div>
+        </li>
+      ))}
+    </ol>
+  )}
 </div>

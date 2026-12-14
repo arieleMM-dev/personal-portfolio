@@ -33,3 +33,7 @@
     stroke: var(--dynamic-glow-color, $color-accent);
   }
 }
+
+@media (max-width: 760px) {
+  .back-to-top { right: .75rem; bottom: max(.85rem,env(safe-area-inset-bottom)); width: 44px; height: 44px; }
+}

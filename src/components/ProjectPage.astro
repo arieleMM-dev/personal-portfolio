@@ -1,0 +1,136 @@
+---
+import '../styles/global.css';
+import '../styles/global.scss';
+import '../styles/components/sections.scss';
+import '../styles/components/work.scss';
+import '../styles/components/case-page.scss';
+import '../styles/page-transitions.css';
+import ProjectEvidence from './ProjectEvidence.astro';
+import TechnologyList from './TechnologyList.astro';
+import { projects, projectPath, projectOrder, inProgress, type ProjectId, type Project, type Language } from '../data/work';
+import { translations } from '../data/translations';
+import { SITE } from '../data/site';
+
+interface Props { id: ProjectId; lang: Language }
+const { id, lang } = Astro.props;
+const project: Project = projects[id];
+const all = [...projectOrder, ...inProgress];
+const previous = all[(all.indexOf(id) + all.length - 1) % all.length];
+const next = all[(all.indexOf(id) + 1) % all.length];
+const copy = translations[lang];
+const home = '/?lang=' + lang;
+const [feature, ...screens] = project.gallery;
+const alternative = lang === 'es' ? 'en' : 'es';
+const url = (path: string) => new URL(path, Astro.site ?? SITE.url).href;
+const canonical = url(projectPath(id,lang));
+const title = project.displayTitle[lang] + ' — Ariel Morillo';
+const description = project.short[lang];
+const share = url('/art/' + id + '-' + lang + '.png');
+const structured = {
+  '@context': 'https://schema.org', '@type': 'CreativeWork',
+  name: project.displayTitle[lang], url: canonical, description, inLanguage: lang,
+  image: share, keywords: project.tags,
+  author: { '@type': 'Person', name: 'Ariel Morillo', url: url('/') },
+};
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#040609" />
+    <link rel="canonical" href={canonical} />
+    {(['es','en'] as const).map(locale => <link rel="alternate" hreflang={locale} href={url(projectPath(id, locale))} />)}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:image" content={share} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_EC' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(structured)} />
+  </head>
+  <body class="case-page" data-project={id}>
+    <header>
+      <a href={home + '#work'}>← {copy['work.all']}</a>
+      <a href={home} class="case-page__brand">Ariel Morillo</a>
+      <a href={projectPath(id, alternative)} lang={alternative} hreflang={alternative}>{alternative === 'es' ? 'Español' : 'English'}</a>
+    </header>
+    <main>
+      <article>
+        <div class="case-page__intro">
+          <p class="case-page__state">{project.category[lang]} <span>{copy[`work.status.${project.status}`]}</span></p>
+          <h1>{project.displayTitle[lang]}</h1>
+          <nav aria-label={lang === 'es' ? 'Ruta' : 'Breadcrumb'}>
+            <a href={home}>{lang === 'es' ? 'Inicio' : 'Home'}</a> /
+            <a href={home + '#work'}>{copy['work.title']}</a> /
+            <span aria-current="page">{project.displayTitle[lang]}</span>
+          </nav>
+          <div class="case-page__summary">
+            <p>{project.outcome[lang]}</p>
+            <aside>
+              {project.repoUrl && <a class="case-page__reference" href={project.repoUrl} target="_blank" rel="noopener noreferrer">{project.resourceLabel?.[lang] ?? copy['work.viewCode']} ↗</a>}
+              <TechnologyList technologies={project.tags} lang={lang} />
+            </aside>
+          </div>
+        </div>
+        <div class="case-page__stage">
+          {feature ? <a href={feature.image} data-screen="0" aria-label={copy['work.gallery']}>
+            <img src={feature.image} width={feature.width} height={feature.height} alt={feature.description[lang]} fetchpriority="high" />
+            <span>{copy['work.gallery']} ↗</span>
+          </a> : <ProjectEvidence id={id} lang={lang}/>}
+        </div>
+        <div class="case-page__decision">
+          <h2>{project.decision[lang]}</h2>
+          <div>
+            {project.bullets[lang].map(note => <p>{note}</p>)}
+          </div>
+        </div>
+        {screens.length > 0 && <div id="screens" class="case-page__screens">
+          {screens.map((item,i) => <figure class:list={{'case-page__compact': item.width < 700}}>
+            <a href={item.image} data-screen={i+1}>
+              <img loading="lazy" decoding="async" src={item.image} width={item.width} height={item.height} alt={item.description[lang]} />
+            </a>
+            <figcaption>{item.description[lang]}</figcaption>
+          </figure>)}
+        </div>}
+      </article>
+      <nav class="case-page__more">
+        <a href={projectPath(previous,lang)}><small>{lang==='es'?'Proyecto anterior':'Previous project'}</small>← {projects[previous].displayTitle[lang]}</a>
+        <a href={projectPath(next,lang)}><small>{copy['work.next']}</small>{projects[next].displayTitle[lang]} →</a>
+      </nav>
+      <footer><a href={home + '#contact'}>{copy['contact.cta']} ↗</a></footer>
+    </main>
+    {feature && <dialog class="work-modal" id="work-modal" data-project={id} aria-label={copy['work.gallery']}>
+      <div class="work-modal__content">
+    <div class="work-modal__gallery" id="modal-gallery">
+      <div class="work-modal__gallery-toolbar"><button class="text-link" id="modal-gallery-back" type="button"><span aria-hidden="true">←</span><span>{lang === 'es' ? 'Cerrar' : 'Close'}</span></button><span class="micro-label" id="modal-gallery-counter"></span></div>
+      <div class="work-modal__gallery-main">
+        <button class="work-modal__gallery-nav" id="modal-gallery-prev" type="button" aria-label={lang==='es'?'Imagen anterior':'Previous image'}>←</button>
+        <div class="work-modal__viewport" id="modal-gallery-viewport" tabindex="0" role="region" aria-label={project.displayTitle[lang]}><img id="modal-gallery-main-img" alt="" width="1440" height="900" decoding="async" /></div>
+        <button class="work-modal__gallery-nav" id="modal-gallery-next" type="button" aria-label={lang==='es'?'Imagen siguiente':'Next image'}>→</button>
+      </div>
+      <div class="work-modal__gallery-progress" aria-hidden="true"><span id="modal-gallery-progress"></span></div>
+      <div class="work-modal__gallery-tools"><span class="micro-label" data-i18n="work.gallery.hint">{copy['work.gallery.hint']}</span><button class="text-link" id="modal-gallery-zoom" type="button" aria-pressed="false">{copy['work.gallery.zoom']}</button></div>
+      <p id="modal-gallery-error" role="status" hidden data-i18n="work.gallery.error">{copy['work.gallery.error']}</p>
+      <p id="modal-gallery-context-desc" aria-live="polite"></p>
+      <div class="work-modal__gallery-thumbs" id="modal-gallery-thumbs" aria-label={copy['work.gallery']}>
+        {project.gallery.map((item,index)=><button type="button" class="work-modal__thumb" data-index={index} aria-label={item.description[lang]}>
+          <img src={item.image} alt="" loading="lazy" />
+        </button>)}
+      </div>
+    </div>
+  </div>
+    </dialog>}
+    <script>
+      import { initProjectGallery } from '../scripts/home/projectGallery';
+      initProjectGallery();
+    </script>
+  </body>
+</html>
