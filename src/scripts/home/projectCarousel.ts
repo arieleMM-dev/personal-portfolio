@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { translations } from '../../data/translations';
+import { translations } from '../../i18n';
 import { isAmbientPaused } from '../motion';
 
 const STEP_HOLD_MS = 7500;

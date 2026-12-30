@@ -3,7 +3,7 @@ import test from 'node:test';
 import { getScrambleFrame } from '../src/scripts/textScramble.ts';
 
 test('the search preserves character slots and resolves exact Spanish/English labels', () => {
-  for (const label of ['inicio', 'sobre mí', 'CONOCIMIENTOS', 'Silenciar audio', 'Resume atmosphere', 'Español / English']) {
+  for (const label of ['inicio', 'sobre mí', 'CONOCIMIENTOS', 'Experiencias web', 'Resume atmosphere', 'Español / English']) {
     const original = Array.from(label);
     for (const progress of [0, 0.1, 0.4, 0.7, 0.95]) {
       const frame = Array.from(getScrambleFrame(label, progress, () => 0.5));

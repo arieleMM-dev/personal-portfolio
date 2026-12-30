@@ -1,8 +1,14 @@
 ---
-import { translations } from '../data/translations';
 import { contactLinks } from '../data/contact';
+import { DEFAULT_LOCALE, getTranslations, type Locale } from '../i18n';
 import CvLink from './CvLink.astro';
-const copy = translations.es;
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const copy = getTranslations(lang);
 ---
 <section class="about portfolio-section" id="about" data-about aria-labelledby="about-title">
   <div class="about__copy">
@@ -14,14 +20,14 @@ const copy = translations.es;
         <p data-i18n="about.future">{copy['about.future']}</p>
       </div>
       <div class="about__links">
-        {contactLinks.map(link => <a class="text-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true">↗</span></a>)}
-        <CvLink />
+        {contactLinks.map((link) => <a class="text-link" href={link.href} target="_blank" rel="noopener noreferrer">{link.label}<span aria-hidden="true">↗</span></a>)}
+        <CvLink lang={lang} />
       </div>
     </div>
   </div>
   <div class="about__tide" aria-hidden="true" data-reveal>
-    {['deep','middle','crest'].map(layer =>
+    {['deep', 'middle', 'crest'].map((layer) => (
       <img src={`/art/${layer}.svg`} alt="" loading="lazy" decoding="async" width="520" height="520" />
-    )}
+    ))}
   </div>
 </section>

@@ -1,18 +1,25 @@
 ---
 import { SITE } from '../data/site';
-import { translations as labels } from '../data/translations';
+import { DEFAULT_LOCALE, getTranslations, type Locale, type TranslationKey } from '../i18n';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const labels = getTranslations(lang);
 ---
 
-<nav class="scroll-tracker hidden md:block" data-scroll-tracker aria-label={labels.es['nav.sections']} data-i18n-aria-label="nav.sections">
+<nav class="scroll-tracker hidden md:block" data-scroll-tracker aria-label={labels['nav.sections']} data-i18n-aria-label="nav.sections">
   <ul class="scroll-tracker__nodes">
     {SITE.nav.map((section) => {
-      const labelKey = section.href === '#web-experiences' ? 'nav.gallery' : `nav.${section.label.toLowerCase()}`;
-      const navKey = `nav.${section.label.toLowerCase()}`;
+      const labelKey = (section.href === '#web-experiences' ? 'nav.gallery' : `nav.${section.label.toLowerCase()}`) as TranslationKey;
+      const navKey = `nav.${section.label.toLowerCase()}` as TranslationKey;
       return (
         <li class="scroll-tracker__node-item">
-          <a href={section.href} class="scroll-tracker__link" data-scroll-tracker-link={section.href.replace('#', '')} aria-label={labels.es[navKey]}>
+          <a href={section.href} class="scroll-tracker__link" data-scroll-tracker-link={section.href.replace('#', '')} aria-label={labels[navKey]}>
             <span class="scroll-tracker__node" aria-hidden="true"></span>
-            <span class="scroll-tracker__label text-lg font-heading" aria-hidden="true" data-scramble-label data-i18n={labelKey}>{labels.es[labelKey]}</span>
+            <span class="scroll-tracker__label text-lg font-heading" aria-hidden="true" data-scramble-label data-i18n={labelKey}>{labels[labelKey]}</span>
           </a>
         </li>
       );

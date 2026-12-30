@@ -14,6 +14,7 @@ test('custom navigation preserves ordinary links outside the two allowed same-or
   const main='https://example.test/portfolio/#web-experiences',base='/portfolio/';
   assert.equal(galleryTransitionDestination('/portfolio/experiencias/',main,base,'enter')?.pathname,'/portfolio/experiencias/');
   assert.equal(galleryTransitionDestination('/portfolio/#web-experiences',main,base,'return')?.hash,'#web-experiences');
+  assert.equal(galleryTransitionDestination('/portfolio/en/#web-experiences',main,base,'return')?.pathname,'/portfolio/en/');
   for(const href of ['https://another.test/portfolio/experiencias/','javascript:alert(1)','/portfolio/experiencias/?next=elsewhere','/portfolio/experiencias/#obra-materia','/experiencias/'])assert.equal(galleryTransitionDestination(href,main,base,'enter'),null);
   assert.equal(galleryTransitionDestination('/portfolio/#contact',main,base,'return'),null);
 });

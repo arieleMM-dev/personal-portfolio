@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { projects, projectOrder, inProgress, projectPath, slugs } from '../src/data/work.ts';
 import { columns } from '../src/data/expertise.ts';
 import { technologyIcons, technologyIcon } from '../src/data/technologies.ts';
-import { translations } from '../src/data/translations.ts';
+import { translations } from '../src/i18n/index.ts';
 
 test('the carousel and works in progress are separate and cover the full portfolio', () => {
   assert.deepEqual(projectOrder, ['security', 'terminal', 'jirah', 'helpdesk']);
@@ -21,9 +21,13 @@ test('each case has translated copy, a visible status and local gallery assets',
       assert.ok(translations[lang][`work.status.${project.status}`]);
       assert.ok(project.displayTitle[lang] && project.short[lang] && project.decision[lang] && project.outcome[lang]);
       assert.ok(project.bullets[lang].length);
+      assert.ok(project.solutions.length >= 2);
+      for (const solution of project.solutions) {
+        assert.ok(solution.title[lang] && solution.detail[lang]);
+      }
       if (project.resourceLabel) assert.ok(project.resourceLabel[lang] && project.repoUrl);
       for (const screen of project.gallery) {
-        assert.ok(screen.description[lang]);
+        assert.ok(screen.label[lang] && screen.description[lang]);
         assert.ok(existsSync(`public${screen.image}`), screen.image);
       }
     }

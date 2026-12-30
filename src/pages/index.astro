@@ -1,24 +1,5 @@
 ---
-import Layout from '../components/Layout.astro';
-import Header from '../components/Header.astro';
-import Hero from '../components/Hero.astro';
-import AboutMe from '../components/AboutMe.astro';
-import Expertise from '../components/Expertise.astro';
-import Work from '../components/Work.astro';
-import Experience from '../components/Experience.astro';
-import WebExperiences from '../components/WebExperiences.astro';
-import Contact from '../components/Contact.astro';
+import HomePage from '../components/HomePage.astro';
 ---
 
-<Layout title="Ariel Morillo — Desarrollador Backend">
-  <Header slot="header" />
-  <Hero />
-  <div class="portfolio-content">
-    <div class="portfolio-band portfolio-band--about" data-surface-tone="dark"><AboutMe /></div>
-    <div class="portfolio-band portfolio-band--expertise" data-surface-tone="dark"><Expertise /></div>
-    <div class="portfolio-band portfolio-band--work" data-surface-tone="dark"><Work /></div>
-    <div class="portfolio-band portfolio-band--experience" data-surface-tone="dark"><Experience /></div>
-    <div class="portfolio-band portfolio-band--gallery" data-surface-tone="dark"><WebExperiences /></div>
-    <div class="portfolio-band portfolio-band--contact" data-surface-tone="dark"><Contact /></div>
-  </div>
-</Layout>
+<HomePage lang="es" />

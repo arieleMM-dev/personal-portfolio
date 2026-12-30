@@ -1,0 +1,31 @@
+---
+import Layout from './Layout.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import AboutMe from './AboutMe.astro';
+import Expertise from './Expertise.astro';
+import Work from './Work.astro';
+import Experience from './Experience.astro';
+import WebExperiences from './WebExperiences.astro';
+import Contact from './Contact.astro';
+import { DEFAULT_LOCALE, t, type Locale } from '../i18n';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+---
+
+<Layout lang={lang} title={t(lang, 'meta.title')} description={t(lang, 'meta.description')}>
+  <Header slot="header" lang={lang} />
+  <Hero lang={lang} />
+  <div class="portfolio-content">
+    <div class="portfolio-band portfolio-band--about" data-surface-tone="dark"><AboutMe lang={lang} /></div>
+    <div class="portfolio-band portfolio-band--expertise" data-surface-tone="dark"><Expertise lang={lang} /></div>
+    <div class="portfolio-band portfolio-band--work" data-surface-tone="dark"><Work lang={lang} /></div>
+    <div class="portfolio-band portfolio-band--experience" data-surface-tone="dark"><Experience lang={lang} /></div>
+    <div class="portfolio-band portfolio-band--gallery" data-surface-tone="dark"><WebExperiences lang={lang} /></div>
+    <div class="portfolio-band portfolio-band--contact" data-surface-tone="dark"><Contact lang={lang} /></div>
+  </div>
+</Layout>

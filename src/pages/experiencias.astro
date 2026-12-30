@@ -97,9 +97,6 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : un
       ))}
     </div>
     <p class="gallery-status" data-gallery-status role="status" aria-live="polite" aria-atomic="true"></p>
-    <div class="experience-controls">
-      <button type="button" class="experience-sound" data-gallery-sound aria-pressed="false" hidden><span class="experience-sound__waves" aria-hidden="true"><i></i><i></i><i></i></span><span data-sound-label>{copy.soundStart}</span></button>
-    </div>
 
     <dialog class="experience-preview" data-experience-preview aria-labelledby="experience-preview-title">
       <header class="experience-preview__header">

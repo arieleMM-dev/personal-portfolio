@@ -1,35 +1,60 @@
 ---
 import { contactLinks } from '../data/contact';
 import { SITE } from '../data/site';
-import { translations as labels } from '../data/translations';
+import { DEFAULT_LOCALE, getTranslations, type Locale, type TranslationKey } from '../i18n';
 
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
 const { nav, nameShort } = SITE;
+const labels = getTranslations(lang);
+const navKey = (label: string) => `nav.${label.toLowerCase()}` as TranslationKey;
 ---
 
 <header class="header px-4 sm:px-8 md:px-16 lg:px-24" data-header>
   <a href="#home" class="header__brand text-3xl font-bold uppercase tracking-widest font-heading" data-nav-link>{nameShort}</a>
 
-  <nav aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main" class="header__nav-wrapper">
+  <nav aria-label={labels['nav.main']} data-i18n-aria-label="nav.main" class="header__nav-wrapper">
     <ul class="header__nav">
       {
-        nav.map((item) => (
-          <li>
-            <a href={item.href} class:list={['header__nav-link text-base lg:text-lg', { 'header__nav-link--cta': item.href === '#contact' }]} data-nav-link data-nav-section={item.href.slice(1)} aria-label={labels.es[`nav.${item.label.toLowerCase()}`]} data-i18n-aria-label={`nav.${item.label.toLowerCase()}`}>
-              <span class="nav-text" data-scramble-label data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
-            </a>
-          </li>
-        ))
+        nav.map((item) => {
+          const key = navKey(item.label);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['header__nav-link text-base lg:text-lg', { 'header__nav-link--cta': item.href === '#contact' }]}
+                data-nav-link
+                data-nav-section={item.href.slice(1)}
+                aria-label={labels[key]}
+                data-i18n-aria-label={key}
+              >
+                <span class="nav-text" data-scramble-label data-i18n={key}>{labels[key]}</span>
+              </a>
+            </li>
+          );
+        })
       }
     </ul>
   </nav>
 
   <div class="header__actions">
-    <button type="button" class="header__lang-toggle" data-lang-toggle aria-label="Cambiar a inglés">
-      <span class="header__lang-text is-active" data-lang="en">EN</span>
-      <span class="header__lang-sep">|</span>
-      <span class="header__lang-text" data-lang="es">ES</span>
+    <button type="button" class="header__lang-toggle" data-lang-toggle aria-label={labels['lang.switch']}>
+      <span class:list={['header__lang-text', { 'is-active': lang === 'en' }]} data-lang="en">EN</span>
+      <span class="header__lang-sep" aria-hidden="true">|</span>
+      <span class:list={['header__lang-text', { 'is-active': lang === 'es' }]} data-lang="es">ES</span>
     </button>
-    <button type="button" class="header__menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label={labels.es['nav.menuOpen']} data-i18n-aria-label="nav.menuOpen">
+    <button
+      type="button"
+      class="header__menu-toggle"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+      aria-label={labels['nav.menuOpen']}
+      data-i18n-aria-label="nav.menuOpen"
+    >
       <span class="header__menu-bars" aria-hidden="true"><i></i><i></i></span>
     </button>
   </div>
@@ -38,166 +63,242 @@ const { nav, nameShort } = SITE;
 <header class="header header--sticky px-4 sm:px-8 md:px-16 lg:px-24" data-header-sticky aria-hidden="true" inert>
   <a href="#home" class="header__brand header__brand--sticky font-bold uppercase tracking-widest font-heading" data-nav-link>{nameShort}</a>
 
-  <nav aria-label={labels.es['nav.mainSticky']} data-i18n-aria-label="nav.mainSticky" class="header__nav-wrapper">
+  <nav aria-label={labels['nav.mainSticky']} data-i18n-aria-label="nav.mainSticky" class="header__nav-wrapper">
     <ul class="header__nav">
       {
-        nav.map((item) => (
-          <li>
-            <a href={item.href} class:list={['header__nav-link text-base lg:text-lg', { 'header__nav-link--cta': item.href === '#contact' }]} data-nav-link data-nav-section={item.href.slice(1)} aria-label={labels.es[`nav.${item.label.toLowerCase()}`]} data-i18n-aria-label={`nav.${item.label.toLowerCase()}`}>
-              <span class="nav-text" data-scramble-label data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
-            </a>
-          </li>
-        ))
+        nav.map((item) => {
+          const key = navKey(item.label);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['header__nav-link text-base lg:text-lg', { 'header__nav-link--cta': item.href === '#contact' }]}
+                data-nav-link
+                data-nav-section={item.href.slice(1)}
+                aria-label={labels[key]}
+                data-i18n-aria-label={key}
+              >
+                <span class="nav-text" data-scramble-label data-i18n={key}>{labels[key]}</span>
+              </a>
+            </li>
+          );
+        })
       }
     </ul>
   </nav>
 
   <div class="header__actions">
-    <button type="button" class="header__lang-toggle" data-lang-toggle aria-label="Cambiar a inglés">
-      <span class="header__lang-text is-active" data-lang="en">EN</span>
-      <span class="header__lang-sep">|</span>
-      <span class="header__lang-text" data-lang="es">ES</span>
+    <button type="button" class="header__lang-toggle" data-lang-toggle aria-label={labels['lang.switch']}>
+      <span class:list={['header__lang-text', { 'is-active': lang === 'en' }]} data-lang="en">EN</span>
+      <span class="header__lang-sep" aria-hidden="true">|</span>
+      <span class:list={['header__lang-text', { 'is-active': lang === 'es' }]} data-lang="es">ES</span>
     </button>
-    <button type="button" class="header__menu-toggle" data-menu-toggle aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label={labels.es['nav.menuOpen']} data-i18n-aria-label="nav.menuOpen">
+    <button
+      type="button"
+      class="header__menu-toggle"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+      aria-label={labels['nav.menuOpen']}
+      data-i18n-aria-label="nav.menuOpen"
+    >
       <span class="header__menu-bars" aria-hidden="true"><i></i><i></i></span>
     </button>
   </div>
 </header>
 
-<dialog class="mobile-drawer" data-lenis-prevent id="mobile-nav-drawer" data-mobile-drawer aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main">
+<dialog
+  class="mobile-drawer"
+  data-lenis-prevent
+  id="mobile-nav-drawer"
+  data-mobile-drawer
+  aria-label={labels['nav.main']}
+  data-i18n-aria-label="nav.main"
+>
   <div class="mobile-drawer__panel">
     <div class="mobile-drawer__top">
       <span class="mobile-drawer__brand font-heading">{nameShort}</span>
-      <button type="button" class="mobile-drawer__close" data-drawer-close aria-label={labels.es['nav.menuClose']} data-i18n-aria-label="nav.menuClose">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+      <button
+        type="button"
+        class="mobile-drawer__close"
+        data-drawer-close
+        aria-label={labels['nav.menuClose']}
+        data-i18n-aria-label="nav.menuClose"
+      >
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
       </button>
     </div>
-    <nav aria-label={labels.es['nav.main']} data-i18n-aria-label="nav.main">
+    <nav aria-label={labels['nav.main']} data-i18n-aria-label="nav.main">
       <ul class="mobile-drawer__list">
         {
-          nav.map((item) => (
-            <li>
-              <a href={item.href} class="mobile-drawer__link" data-nav-link data-drawer-link data-nav-section={item.href.slice(1)}>
-                <span data-i18n={`nav.${item.label.toLowerCase()}`}>{labels.es[`nav.${item.label.toLowerCase()}`]}</span>
-                <svg viewBox="0 0 36 20" width="36" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 10H34L25 1M34 10L25 19"/></svg>
-              </a>
-            </li>
-          ))
+          nav.map((item) => {
+            const key = navKey(item.label);
+            return (
+              <li>
+                <a href={item.href} class="mobile-drawer__link" data-nav-link data-drawer-link data-nav-section={item.href.slice(1)}>
+                  <span data-i18n={key}>{labels[key]}</span>
+                  <svg viewBox="0 0 36 20" width="36" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">
+                    <path d="M1 10H34L25 1M34 10L25 19" />
+                  </svg>
+                </a>
+              </li>
+            );
+          })
         }
       </ul>
     </nav>
     <div class="mobile-drawer__footer">
-      {contactLinks.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+      {contactLinks.map((link) => <a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
     </div>
   </div>
 </dialog>
 
 <script>
-  import { translations } from '../data/translations';
-  import { projects, projectPath, type ProjectId, type Language } from '../data/work';
+  import {
+    LANG_STORAGE_KEY,
+    LOCALE_META,
+    applyTranslation,
+    getAlternateLocale,
+    getTranslations,
+    isLocale,
+    localizedHomeUrl,
+    type Locale,
+  } from '../i18n';
+  import { projects, projectPath, type ProjectId } from '../data/work';
 
-  const LANG_STORAGE_KEY = 'portfolio-lang';
   const toggles = document.querySelectorAll<HTMLButtonElement>('[data-lang-toggle]');
   const stickyHeader = document.querySelector<HTMLElement>('[data-header-sticky]');
   const headerSize = new ResizeObserver(() => {
-    if (stickyHeader) document.documentElement.style.setProperty('--header-clearance', `${stickyHeader.offsetHeight + 24}px`);
+    if (stickyHeader) {
+      document.documentElement.style.setProperty('--header-clearance', `${stickyHeader.offsetHeight + 24}px`);
+    }
   });
   if (stickyHeader) headerSize.observe(stickyHeader);
-  window.addEventListener('pagehide', event => { if (!event.persisted) headerSize.disconnect(); });
+  window.addEventListener('pagehide', (event) => {
+    if (!event.persisted) headerSize.disconnect();
+  });
 
-  let savedLang: Language = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
-  try {
-    const stored = localStorage.getItem(LANG_STORAGE_KEY);
-    if (stored === 'es' || stored === 'en') savedLang = stored;
-  } catch { /* Browser language remains usable when storage is unavailable. */ }
-  const fromCase = new URLSearchParams(location.search).get('lang');
-  if (fromCase === 'es' || fromCase === 'en') {
-    savedLang = fromCase;
+  const routeLang = document.documentElement.dataset.initialLang;
+  const isLocalizedRoute = location.pathname.replace(/\/+$/, '').endsWith('/en');
+  let savedLang: Locale = isLocale(routeLang) ? routeLang : 'es';
+
+  if (!isLocalizedRoute) {
+    savedLang = navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+    try {
+      const stored = localStorage.getItem(LANG_STORAGE_KEY);
+      if (isLocale(stored)) savedLang = stored;
+    } catch { /* Browser language remains usable when storage is unavailable. */ }
+  } else {
     try { localStorage.setItem(LANG_STORAGE_KEY, savedLang); } catch { /* Respect session-only browsing. */ }
-    const current = new URL(location.href);
-    current.searchParams.delete('lang');
-    history.replaceState(history.state, '', current.href);
+  }
+
+  function syncLocalizedUrl(lang: Locale) {
+    const nextHref = localizedHomeUrl(lang, location.href, import.meta.env.BASE_URL);
+    if (nextHref !== location.href) {
+      history.replaceState(history.state, '', nextHref);
+    }
+  }
+
+  const fromQuery = new URLSearchParams(location.search).get('lang');
+  if (isLocale(fromQuery)) {
+    savedLang = fromQuery;
+    try { localStorage.setItem(LANG_STORAGE_KEY, savedLang); } catch { /* Respect session-only browsing. */ }
+    syncLocalizedUrl(savedLang);
   }
   document.documentElement.setAttribute('lang', savedLang);
 
-  function updateTranslations(lang: Language) {
-    const dict = { ...translations[lang] };
+  function updateTranslations(lang: Locale) {
+    const baseDict = getTranslations(lang);
+    const dict: Record<string, string> = { ...baseDict };
     Object.entries(projects).forEach(([id, project]) => {
       dict[`work.${id}.title`] = project.displayTitle[lang];
       dict[`work.${id}.short`] = project.short[lang];
-      dict[`work.${id}.open`] = `${dict['work.viewProject']}: ${project.displayTitle[lang]}`;
+      dict[`work.${id}.open`] = `${baseDict['work.viewProject']}: ${project.displayTitle[lang]}`;
       project.bullets[lang].forEach((bullet, idx) => {
         dict[`work.${id}.bullet.${idx}`] = bullet;
       });
     });
-    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach(el => {
+
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (key && dict[key]) {
-        el.innerHTML = dict[key];
+        applyTranslation(el, key, dict[key]);
       }
     });
-    document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach(el => {
+    document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((el) => {
       const key = el.dataset.i18nAriaLabel;
       if (key && dict[key]) el.setAttribute('aria-label', dict[key]);
     });
-    document.querySelectorAll<HTMLAnchorElement>('a[data-project-path],a[data-project-open]').forEach(link => {
+    document.querySelectorAll<HTMLAnchorElement>('a[data-project-path],a[data-project-open]').forEach((link) => {
       const id = (link.dataset.projectPath || link.dataset.projectOpen) as ProjectId;
       link.href = projectPath(id, lang);
     });
-    document.title = dict['meta.title'];
-    document.querySelectorAll<HTMLMetaElement>('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]').forEach(meta => { meta.content = dict['meta.description']; });
-    document.querySelectorAll<HTMLMetaElement>('meta[property="og:title"], meta[name="twitter:title"]').forEach(meta => { meta.content = dict['meta.title']; });
-    document.querySelector<HTMLMetaElement>('meta[property="og:locale"]')?.setAttribute('content', lang === 'es' ? 'es_EC' : 'en_US');
-    document.querySelector<HTMLMetaElement>('meta[property="og:locale:alternate"]')?.setAttribute('content', lang === 'es' ? 'en_US' : 'es_EC');
-    document.querySelectorAll<HTMLAnchorElement>('[data-scroll-tracker-link]').forEach(link => {
-      const navKey = `nav.${link.dataset.scrollTrackerLink}`;
-      if (dict[navKey]) link.setAttribute('aria-label', dict[navKey]);
+
+    const meta = LOCALE_META[lang];
+    document.title = baseDict['meta.title'];
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+      .forEach((el) => { el.content = baseDict['meta.description']; });
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[property="og:title"], meta[name="twitter:title"]')
+      .forEach((el) => { el.content = baseDict['meta.title']; });
+    document.querySelector<HTMLMetaElement>('meta[property="og:locale"]')?.setAttribute('content', meta.ogLocale);
+    document.querySelector<HTMLMetaElement>('meta[property="og:locale:alternate"]')?.setAttribute('content', meta.alternateOgLocale);
+    document.querySelector<HTMLMetaElement>('meta[property="og:image:alt"]')?.setAttribute('content', baseDict['meta.shareAlt']);
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-scroll-tracker-link]').forEach((link) => {
+      const key = `nav.${link.dataset.scrollTrackerLink}`;
+      if (dict[key]) link.setAttribute('aria-label', dict[key]);
     });
   }
 
-  function updateToggleUI(lang: string) {
-    toggles.forEach(toggle => {
-      toggle.setAttribute('aria-label', lang === 'es' ? 'Cambiar a inglés' : 'Switch to Spanish');
-      const texts = toggle.querySelectorAll<HTMLElement>('[data-lang]');
-      texts.forEach(t => {
-        if (t.getAttribute('data-lang') === lang) {
-          t.classList.add('is-active');
-        } else {
-          t.classList.remove('is-active');
-        }
+  function updateToggleUI(lang: Locale) {
+    const label = getTranslations(lang)['lang.switch'];
+    toggles.forEach((toggle) => {
+      toggle.setAttribute('aria-label', label);
+      toggle.querySelectorAll<HTMLElement>('[data-lang]').forEach((el) => {
+        el.classList.toggle('is-active', el.getAttribute('data-lang') === lang);
       });
     });
   }
 
   updateToggleUI(savedLang);
-  updateTranslations(savedLang);
+  if (savedLang !== routeLang) {
+    updateTranslations(savedLang);
+    syncLocalizedUrl(savedLang);
+  }
 
-  window.addEventListener('pageshow', event => {
+  window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     try {
       const lang = localStorage.getItem(LANG_STORAGE_KEY);
-      if ((lang !== 'es' && lang !== 'en') || lang === document.documentElement.lang) return;
+      if (!isLocale(lang) || lang === document.documentElement.lang) return;
       document.documentElement.lang = lang;
       updateToggleUI(lang);
       updateTranslations(lang);
+      syncLocalizedUrl(lang);
       document.dispatchEvent(new CustomEvent('portfolio:language-change'));
     } catch { /* The current locale remains usable without storage. */ }
   });
 
-  toggles.forEach(toggle => {
+  toggles.forEach((toggle) => {
     toggle.addEventListener('click', () => {
-      const currentLang = document.documentElement.getAttribute('lang') || 'en';
-      const newLang: Language = currentLang === 'en' ? 'es' : 'en';
+      const currentAttr = document.documentElement.getAttribute('lang');
+      const currentLang: Locale = isLocale(currentAttr) ? currentAttr : 'es';
+      const newLang = getAlternateLocale(currentLang);
 
       document.documentElement.setAttribute('lang', newLang);
       try { localStorage.setItem(LANG_STORAGE_KEY, newLang); } catch { /* Language switching must still work. */ }
       updateToggleUI(newLang);
       updateTranslations(newLang);
+      syncLocalizedUrl(newLang);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.documentElement.dataset.motion !== 'paused') {
-        document.querySelectorAll<HTMLElement>('.portfolio-band section, .mobile-drawer[open] nav').forEach(section => {
+        document.querySelectorAll<HTMLElement>('.portfolio-band section, .mobile-drawer[open] nav').forEach((section) => {
           const rect = section.getBoundingClientRect();
           if (rect.bottom > 0 && rect.top < innerHeight) {
-            section.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+            section.animate([{ opacity: 0.65 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
           }
         });
       }
@@ -207,20 +308,20 @@ const { nav, nameShort } = SITE;
 
   const drawer = document.querySelector<HTMLDialogElement>('[data-mobile-drawer]')!;
   const menuButtons = document.querySelectorAll<HTMLButtonElement>('[data-menu-toggle]');
-  const expanded = (value: boolean) => menuButtons.forEach(btn => btn.setAttribute('aria-expanded', String(value)));
-  menuButtons.forEach(btn => btn.addEventListener('click', () => {
+  const expanded = (value: boolean) => menuButtons.forEach((btn) => btn.setAttribute('aria-expanded', String(value)));
+  menuButtons.forEach((btn) => btn.addEventListener('click', () => {
     drawer.showModal();
     expanded(true);
-    drawer.querySelector<HTMLButtonElement>('[data-drawer-close]')?.focus({preventScroll: true});
+    drawer.querySelector<HTMLButtonElement>('[data-drawer-close]')?.focus({ preventScroll: true });
   }));
   drawer.addEventListener('close', () => expanded(false));
-  drawer.addEventListener('click', event => {
+  drawer.addEventListener('click', (event) => {
     if (event.target === drawer) drawer.close();
   });
-  drawer.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach(el => {
+  drawer.querySelectorAll('[data-drawer-close], [data-drawer-link]').forEach((el) => {
     el.addEventListener('click', () => drawer.close());
   });
-  matchMedia('(min-width: 1101px)').addEventListener('change', event => {
+  matchMedia('(min-width: 1101px)').addEventListener('change', (event) => {
     if (event.matches && drawer.open) drawer.close();
   });
 </script>

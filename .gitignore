@@ -43,3 +43,6 @@ Thumbs.db
 
 # Testing
 coverage/
+
+# Local scratch, raw media & non-portfolio working files
+work/

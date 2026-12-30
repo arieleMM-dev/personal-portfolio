@@ -1,10 +1,15 @@
 ---
 import { SITE } from '../data/site';
-import { translations } from '../data/translations';
+import { DEFAULT_LOCALE, getTranslations, type Locale } from '../i18n';
 
-const { nameHero, subtitle } = SITE;
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const { nameHero } = SITE;
 const letters = nameHero.split('');
-const copy = translations.es;
+const copy = getTranslations(lang);
 ---
 
 <section class="hero" id="home" data-hero>
@@ -23,7 +28,7 @@ const copy = translations.es;
       }
     </h1>
     <p class="hero__subtitle" data-hero-subtitle>
-      <span class="hero__subtitle-text text-sm md:text-base lg:text-lg font-bold tracking-[0.28em] uppercase font-heading" data-hero-subtitle-text data-i18n="hero.subtitle">{copy['hero.subtitle'] ?? subtitle}</span>
+      <span class="hero__subtitle-text text-sm md:text-base lg:text-lg font-bold tracking-[0.28em] uppercase font-heading" data-hero-subtitle-text data-i18n="hero.subtitle">{copy['hero.subtitle']}</span>
     </p>
     <p class="hero__value" data-hero-value data-i18n="hero.value">{copy['hero.value']}</p>
     <div class="hero__actions" data-hero-actions>

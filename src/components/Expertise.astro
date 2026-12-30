@@ -2,31 +2,60 @@
 import { sculptureShapes } from '../scripts/home/knowledgeShapes';
 import { projects, projectPath } from '../data/work';
 import { columns } from '../data/expertise';
-import { translations } from '../data/translations';
+import { DEFAULT_LOCALE, getTranslations, type Locale, type TranslationKey } from '../i18n';
 import TechnologyList from './TechnologyList.astro';
-const copy = translations.es;
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const copy = getTranslations(lang);
 ---
 <section class="expertise portfolio-section" id="expertise" data-expertise aria-labelledby="expertise-title">
   <h2 id="expertise-title" class="section-title" data-i18n="expertise.title">{copy['expertise.title']}</h2>
   <div class="expertise__spread">
     <div class="expertise__rows" data-reveal>
-      {columns.map(col => (
-        <article class="expertise__row">
-          <h3 data-i18n={`${col.key}.title`}>{copy[`${col.key}.title`]}</h3>
-          <p data-i18n={`${col.key}.desc`}>{copy[`${col.key}.desc`]}</p>
-          <TechnologyList technologies={col.techs} />
-          <a class="expertise__example" href={projectPath(col.example)} data-project-path={col.example}>
-            <span data-i18n={`work.${col.example}.title`}>{projects[col.example].displayTitle.es}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </article>
-      ))}
+      {columns.map((col, idx) => {
+        const titleKey = `${col.key}.title` as TranslationKey;
+        const descKey = `${col.key}.desc` as TranslationKey;
+        return (
+          <article class="expertise__row">
+            <div class="expertise__row-head">
+              <h3>
+                <span class="expertise__index" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                <span data-i18n={titleKey}>{copy[titleKey]}</span>
+              </h3>
+              <a class="expertise__example" href={projectPath(col.example, lang)} data-project-path={col.example}>
+                <span data-i18n={`work.${col.example}.title`}>{projects[col.example].displayTitle[lang]}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+            <p class="expertise__summary" data-i18n={descKey}>{copy[descKey]}</p>
+            <TechnologyList technologies={[...col.techs]} lang={lang} />
+          </article>
+        );
+      })}
     </div>
-    <button class="knowledge-sculpture" type="button" data-particle-morph aria-describedby="sculpture-name" aria-label={copy['process.transform']} data-i18n-aria-label="process.transform">
+    <button
+      class="knowledge-sculpture"
+      type="button"
+      data-particle-morph
+      aria-describedby="sculpture-name"
+      aria-label={copy['process.transform']}
+      data-i18n-aria-label="process.transform"
+    >
       <canvas aria-hidden="true"></canvas>
-      <span class="knowledge-sculpture__name" id="sculpture-name">{sculptureShapes.map((shape,i)=><span data-particle-name={i} data-i18n={`sculpture.${shape}`} hidden={i!==0}>{copy[`sculpture.${shape}`]}</span>)}</span>
+      <span class="knowledge-sculpture__name" id="sculpture-name">
+        {sculptureShapes.map((shape, i) => {
+          const shapeKey = `sculpture.${shape}` as TranslationKey;
+          return <span data-particle-name={i} data-i18n={shapeKey} hidden={i !== 0}>{copy[shapeKey]}</span>;
+        })}
+      </span>
       <span class="knowledge-sculpture__hint" data-i18n="sculpture.hint">{copy['sculpture.hint']}</span>
-      <span class="knowledge-sculpture__dots" aria-hidden="true">{sculptureShapes.map((_,i)=><i class:list={{'is-active':i===0}}></i>)}</span>
+      <span class="knowledge-sculpture__dots" aria-hidden="true">
+        {sculptureShapes.map((_, i) => <i class:list={{ 'is-active': i === 0 }}></i>)}
+      </span>
     </button>
   </div>
 </section>

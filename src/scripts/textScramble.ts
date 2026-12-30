@@ -70,7 +70,7 @@ export function initTextScramble() {
       if (search.overlay.parentElement !== label || source !== search.text) finish(label);
     }
   });
-  document.querySelectorAll<HTMLElement>('[data-nav-link], [data-scroll-tracker-link], [data-motion-toggle], [data-audio-toggle]').forEach(control => {
+  document.querySelectorAll<HTMLElement>('[data-nav-link], [data-scroll-tracker-link]').forEach(control => {
     const label = control.querySelector<HTMLElement>('[data-scramble-label]');
     if (!label) return;
     observer.observe(label, { childList: true, characterData: true, subtree: true });

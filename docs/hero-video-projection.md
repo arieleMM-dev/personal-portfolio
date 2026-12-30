@@ -4,27 +4,21 @@ La escena conserva HTML/CSS, cámara, Water, ciudad, partículas y postprocesado
 Sólo cambia el objeto central y se añade el ciclo de vida de un video oculto.
 No requiere React, GSAP adicional ni dependencias nuevas.
 
-## Comparar los dos videos
+## Video optimizado del Hero
 
-Con el preview local en el puerto 4323:
+La escena utiliza **video1**, la textura acuosa elegida para el Hero, desde su
+copia optimizada `public/assets/hero/video1-optimized.mp4`. No se aceptan URLs
+arbitrarias ni parámetros externos para cambiar la fuente; Astro respeta
+`import.meta.env.BASE_URL`.
 
-- Video 1: http://127.0.0.1:4323/?heroVideo=video1
-- Video 2: http://127.0.0.1:4323/?heroVideo=video2
-
-Sin parámetro se utiliza **video1**, la textura acuosa elegida para el Hero,
-desde su copia optimizada `public/assets/hero/video1-optimized.mp4`. Video2
-continúa disponible para comparación, sin cambios. La selección está
-limitada a estos dos nombres: no se aceptan URLs arbitrarias. Sólo se solicita
-el archivo seleccionado; Astro respeta `import.meta.env.BASE_URL`.
-
-Los originales de `public` se conservan intactos; no se descargan en la visita
-normal. La escena solicita únicamente la copia optimizada de video1:
+Los originales sin comprimir se mantienen fuera de `public/` (ignorados por Git
+en `work/`) para no inflar el despliegue ni el repositorio. La escena solicita
+únicamente la copia optimizada:
 
 | Archivo | Resolución | Duración observada | Tamaño |
 | --- | --- | --- | --- |
-| video1.mp4 | 2560 × 1440 | 18.75 s | 31.73 MB |
-| video2.mp4 | 1280 × 720 | 31.97 s | 29.03 MB |
-| assets/hero/video1-optimized.mp4 | 960 × 540 | 18.75 s | 5.37 MB |
+| original sin comprimir (`work/hero-raw-videos/video1.mp4`) | 2560 × 1440 | 18.75 s | 30.26 MiB (31.73 MB) |
+| `public/assets/hero/video1-optimized.mp4` | 960 × 540 | 18.75 s | 5.13 MiB (5.37 MB) |
 
 La copia optimizada ocupa 5.374.953 bytes frente a los 31.730.705 del original:
 **83.06% menos**. Conserva los 450 fotogramas a 24 FPS, duración, proporción,
@@ -37,7 +31,7 @@ cubo y reduce también la carga del decodificador y la textura en GPU.
 Compresión reproducible con FFmpeg (no es una dependencia de la aplicación):
 
 ```sh
-ffmpeg -n -i public/video1.mp4 -map 0:v:0 -an -sn -dn \
+ffmpeg -n -i work/hero-raw-videos/video1.mp4 -map 0:v:0 -an -sn -dn \
   -vf "scale=960:540:flags=lanczos,setsar=1" \
   -c:v libx264 -preset slow -crf 28 -threads 4 \
   -pix_fmt yuv420p -profile:v high -level:v 3.1 -g 48 \
@@ -45,9 +39,8 @@ ffmpeg -n -i public/video1.mp4 -map 0:v:0 -an -sn -dn \
   -movflags +faststart -map_metadata -1 public/assets/hero/video1-optimized.mp4
 ```
 
-`-n` protege una salida que ya exista. El clip original nunca se sobrescribe.
-Los archivos originales permanecen en `public`, así que Astro también los copia
-al desplegar, aunque el navegador no los descargue de forma predeterminada.
+`-n` protege una salida que ya exista. El clip original nunca se sobrescribe y
+no se copia al directorio `dist/` de producción.
 
 ## 1. Geometría y material
 

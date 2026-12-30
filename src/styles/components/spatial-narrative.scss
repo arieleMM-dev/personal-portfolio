@@ -48,7 +48,7 @@
   .scroll-tracker:not(:has([data-scroll-tracker-link='home'].is-active)) { display: none; }
 }
 
-.knowledge-sculpture { background: radial-gradient(ellipse closest-side, #13487739,transparent); position: relative; width: 100%; height: clamp(440px, 44vw, 565px); color: #c0d2df; }
+.knowledge-sculpture { background: radial-gradient(ellipse closest-side, #13487739,transparent); position: relative; width: 100%; height: clamp(350px, 50vh, 455px); color: #c0d2df; }
 .knowledge-sculpture canvas { position: absolute; inset: 0 0 3.75rem; width: 100%; height: calc(100% - 3.75rem); }
 .knowledge-sculpture__name { position: absolute; bottom: 2.6rem; left: 0; right: 0; font-size: .95rem; color: #d5ecfa; }
 .knowledge-sculpture:focus-visible {

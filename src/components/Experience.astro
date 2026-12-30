@@ -1,21 +1,42 @@
 ---
 import TechnologyList from './TechnologyList.astro';
 import { jobsData } from '../data/experience';
-import { translations } from '../data/translations';
-const copy = translations.es;
-const entries = [
-  { title: 'experience.educationTitle', body: 'experience.educationBody', tools: ['Node.js', 'TypeScript', 'PostgreSQL', 'Python'], date: null, place: 'Quito, Ecuador' },
-  ...jobsData.map(job => ({
-    title: `experience.${job.id}.title`, body: `experience.${job.id}.summary`,
-    tools: job.tools, date: job.year.es, place: `${job.company} · ${job.location}`,
-  }))
+import { DEFAULT_LOCALE, getTranslations, type Locale, type TranslationKey } from '../i18n';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const copy = getTranslations(lang);
+const entries: Array<{
+  title: TranslationKey;
+  body: TranslationKey;
+  tools: readonly string[];
+  date: string | null;
+  place: string;
+}> = [
+  {
+    title: 'experience.educationTitle',
+    body: 'experience.educationBody',
+    tools: ['Node.js', 'TypeScript', 'PostgreSQL', 'Docker', 'Python'],
+    date: null,
+    place: 'Quito, Ecuador',
+  },
+  ...jobsData.map((job) => ({
+    title: `experience.${job.id}.title` as TranslationKey,
+    body: `experience.${job.id}.summary` as TranslationKey,
+    tools: job.tools,
+    date: job.year[lang],
+    place: `${job.company} · ${job.location}`,
+  })),
 ];
 ---
 <section class="experience portfolio-section" id="experience" aria-labelledby="experience-title">
   <h2 id="experience-title" class="section-title" data-i18n="experience.title">{copy['experience.title']}</h2>
   <div class="career" data-reveal>
-    {entries.map((entry,i) => (
-      <details name="career" open={i===0}>
+    {entries.map((entry, i) => (
+      <details name="career" open={i === 0}>
         <summary>
           <span data-i18n={entry.title}>{copy[entry.title]}</span>
           <span class="career__date" data-i18n={entry.date ? undefined : 'experience.now'}>{entry.date ?? copy['experience.now']}</span>
@@ -27,7 +48,7 @@ const entries = [
             {entry.place}
           </div>
           <p data-i18n={entry.body}>{copy[entry.body]}</p>
-          <TechnologyList technologies={entry.tools} />
+          <TechnologyList technologies={[...entry.tools]} lang={lang} />
         </div>
       </details>
     ))}

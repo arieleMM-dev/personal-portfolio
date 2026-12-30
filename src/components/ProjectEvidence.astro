@@ -1,25 +1,44 @@
 ---
-import { translations } from '../data/translations';
-import type { ProjectId, Language } from '../data/work';
-interface Props { id?: ProjectId; lang?: Language }
-const { id, lang = 'es' } = Astro.props;
-const copy = translations[lang];
-const phases = ['open', 'assigned', 'resolved'];
+import { DEFAULT_LOCALE, getTranslations, type Locale, type TranslationKey } from '../i18n';
+import type { ProjectId } from '../data/work';
+
+interface Props {
+  id?: ProjectId;
+  lang?: Locale;
+}
+
+const { id, lang = DEFAULT_LOCALE } = Astro.props;
+const copy = getTranslations(lang);
+const phases = ['open', 'assigned', 'resolved'] as const;
 const splits = [
-  {name: 'train', amount: 1625},
-  {name: 'validation', amount: 352},
-  {name: 'test', amount: 352}
-];
+  { name: 'train', amount: 1625 },
+  { name: 'validation', amount: 352 },
+  { name: 'test', amount: 352 },
+] as const;
+const posMetrics = [
+  { key: 'attempts', value: 20 },
+  { key: 'saved', value: 10 },
+  { key: 'rejected', value: 10 },
+  { key: 'remaining', value: 0 },
+] as const;
 ---
 {(!id || id === 'security') && <figure class="evidence evidence--security" data-evidence="security" hidden={!id}>
-  <figcaption><strong>{splits.reduce((sum, split) => sum + split.amount, 0)}</strong><span data-i18n="work.sample">{copy['work.sample']}</span></figcaption>
+  <figcaption>
+    <strong>{splits.reduce((sum, split) => sum + split.amount, 0)}</strong>
+    <span data-i18n="work.sample">{copy['work.sample']}</span>
+  </figcaption>
   <div class="evidence__split" aria-hidden="true">
-    {splits.map(split => <i style={`flex:${split.amount}`}></i>)}
+    {splits.map((split) => <i style={`flex:${split.amount}`}></i>)}
   </div>
-  {splits.map(split => <div class="evidence__count">
-    <span data-i18n={`work.${split.name}`}>{copy[`work.${split.name}`]}</span>
-    <strong>{split.amount}</strong>
-  </div>)}
+  {splits.map((split) => {
+    const key = `work.${split.name}` as TranslationKey;
+    return (
+      <div class="evidence__count">
+        <span data-i18n={key}>{copy[key]}</span>
+        <strong>{split.amount}</strong>
+      </div>
+    );
+  })}
 </figure>}
 {(!id || id === 'terminal') && <figure class="evidence evidence--terminal" data-evidence="terminal" hidden={!id}>
   <figcaption data-i18n="work.sessions">{copy['work.sessions']}</figcaption>
@@ -35,32 +54,46 @@ const splits = [
 {(!id || id === 'helpdesk') && <figure class="evidence evidence--helpdesk" data-evidence="helpdesk" hidden={!id}>
   <figcaption data-i18n="work.ticket">{copy['work.ticket']}</figcaption>
   <div class="evidence__tabs">
-    {phases.map((phase,i) => <button type="button" aria-pressed={i===0?'true':'false'} data-i18n={`work.cover.${phase}`}>{copy[`work.cover.${phase}`]}</button>)}
+    {phases.map((phase, i) => {
+      const key = `work.cover.${phase}` as TranslationKey;
+      return <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-i18n={key}>{copy[key]}</button>;
+    })}
   </div>
   <div aria-live="polite">
-    {phases.map((_,i) => <div data-example hidden={i!==0}>
-      {['queue','resolve'].map((label,n) => <div class="evidence__count">
-        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="16" cy="16" r="13" opacity=".25" />
-          {i > n ? <path d="M9 16l5 5 9-10"/> : <><circle cx="16" cy="16" r="13" stroke-dasharray="51 90" transform="rotate(-90 16 16)"/><path d="M16 8v8l5 3"/></>}
-        </svg>
-        <span data-i18n={`work.cover.${label}`}>{copy[`work.cover.${label}`]}</span>
-        <strong data-i18n={i > n ? 'work.done' : 'work.running'}>{copy[i > n ? 'work.done' : 'work.running']}</strong>
-      </div>)}
+    {phases.map((_, i) => <div data-example hidden={i !== 0}>
+      {(['queue', 'resolve'] as const).map((label, n) => {
+        const labelKey = `work.cover.${label}` as TranslationKey;
+        const statusKey: TranslationKey = i > n ? 'work.done' : 'work.running';
+        return (
+          <div class="evidence__count">
+            <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="16" cy="16" r="13" opacity=".25" />
+              {i > n ? <path d="M9 16l5 5 9-10"/> : <><circle cx="16" cy="16" r="13" stroke-dasharray="51 90" transform="rotate(-90 16 16)"/><path d="M16 8v8l5 3"/></>}
+            </svg>
+            <span data-i18n={labelKey}>{copy[labelKey]}</span>
+            <strong data-i18n={statusKey}>{copy[statusKey]}</strong>
+          </div>
+        );
+      })}
     </div>)}
   </div>
 </figure>}
 {(!id || id === 'pos') && <figure class="evidence evidence--pos" data-evidence="pos" hidden={!id}>
   <figcaption data-i18n="knowledge.inventory.title">{copy['knowledge.inventory.title']}</figcaption>
-  <div class="evidence__stock" aria-hidden="true">{Array.from({length:20},()=> <i></i>)}</div>
-  {['attempts','saved','rejected','remaining'].map((key,i) => <div class="evidence__count">
-    <span data-i18n={`knowledge.inventory.${key}`}>{copy[`knowledge.inventory.${key}`]}</span>
-    <strong>{[20,10,10,0][i]}</strong>
-  </div>)}
+  <div class="evidence__stock" aria-hidden="true">{Array.from({ length: 20 }, () => <i></i>)}</div>
+  {posMetrics.map(({ key, value }) => {
+    const i18nKey = `knowledge.inventory.${key}` as TranslationKey;
+    return (
+      <div class="evidence__count">
+        <span data-i18n={i18nKey}>{copy[i18nKey]}</span>
+        <strong>{value}</strong>
+      </div>
+    );
+  })}
 </figure>}
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-evidence]').forEach(figure => {
+  document.querySelectorAll<HTMLElement>('[data-evidence]').forEach((figure) => {
     const buttons = figure.querySelectorAll('button');
     const examples = figure.querySelectorAll<HTMLElement>('[data-example]');
     buttons.forEach((button, index) => button.addEventListener('click', () => {

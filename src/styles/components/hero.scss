@@ -86,11 +86,6 @@
     &:disabled { cursor: progress; }
     @media (max-width: 380px) { gap: 0.4rem; padding-inline: 0.15rem; }
   }
-  &__audio {
-    .audio-waves { display: none; }
-    &[aria-pressed='true'] .audio-waves { display: block; }
-    &[aria-pressed='true'] .audio-muted { display: none; }
-  }
 
   @media (max-width: 767px) {
     &__vignette {
@@ -195,16 +190,3 @@
 @keyframes dive { 0%,100% { transform: translateY(-3px); } 45% { transform: translateY(5px); } }
 @keyframes ripple { 0%,35% { transform: scale(.3); opacity: 0; } 50% { opacity: .8; } 90%,100% { transform: scale(1.15); opacity: 0; } }
 html[data-motion='paused'] .hero__scroll-cue svg * { animation: none; }
-
-// A single, unframed audio control follows the visitor through every section.
-.portfolio-audio {
-  position: fixed;
-  z-index: 50;
-  left: max(1.5rem, env(safe-area-inset-left));
-  bottom: max(2rem, env(safe-area-inset-bottom));
-  transition: color 0.3s ease, text-shadow 0.3s ease, bottom 0.45s ease;
-  @media (max-width: 1000px) {
-    left: max(0.75rem, env(safe-area-inset-left));
-    &.is-over-hero { bottom: calc(5% + 2.7rem); }
-  }
-}

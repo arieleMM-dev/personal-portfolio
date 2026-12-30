@@ -1,10 +1,15 @@
 ---
-import { projects, type Project, type Language, type ProjectId } from '../data/work';
-import { translations } from '../data/translations';
-interface Props { id: ProjectId; lang?: Language }
-const { id, lang = 'es' } = Astro.props;
+import { projects, type Project, type ProjectId } from '../data/work';
+import { DEFAULT_LOCALE, getTranslations, type Locale, type TranslationKey } from '../i18n';
+
+interface Props {
+  id: ProjectId;
+  lang?: Locale;
+}
+
+const { id, lang = DEFAULT_LOCALE } = Astro.props;
 const project: Project = projects[id];
-const copy = translations[lang];
+const copy = getTranslations(lang);
 ---
 <div class:list={['project-cover', `project-cover--${id}`]} data-cover-content aria-hidden="true">
   {project.image ? (
@@ -13,14 +18,19 @@ const copy = translations[lang];
     <div class="project-cover__art">
       {id === 'pos' && <div class="cover-flow">
         <strong>POS</strong>
-        <div>{Array.from({length: 32}, (_,i) => <i style={`flex:${1 + (i * 13 % 5)}`}/>)}</div>
+        <div>{Array.from({ length: 32 }, (_, i) => <i style={`flex:${1 + (i * 13 % 5)}`} />)}</div>
         <span data-i18n="work.cover.movement">{copy['work.cover.movement']}</span>
       </div>}
       {id === 'security' && <>
         <svg class="cover-shield" viewBox="-90 -100 180 200" fill="none" aria-hidden="true">
-          {Array.from({length:22}, (_,i) => <path d="M0 -89Q33 -64 76 -60C78 10 65 53 0 91C-65 53 -78 10 -76 -60Q-33 -64 0 -89Z"
-            transform={`scale(${1-i*.032}) rotate(${Math.sin(i/7)*23})`}
-            stroke={i%5===0 ? '#e3fcff':'#71d8ff'} stroke-width={i%5===0?1.8:1}/>)}
+          {Array.from({ length: 22 }, (_, i) => (
+            <path
+              d="M0 -89Q33 -64 76 -60C78 10 65 53 0 91C-65 53 -78 10 -76 -60Q-33 -64 0 -89Z"
+              transform={`scale(${1 - i * 0.032}) rotate(${Math.sin(i / 7) * 23})`}
+              stroke={i % 5 === 0 ? '#e3fcff' : '#71d8ff'}
+              stroke-width={i % 5 === 0 ? 1.8 : 1}
+            />
+          ))}
           <path d="M-10 14L-6 -4A10 10 0 1 1 6 -4L10 14Z" fill="#f4ffff"/>
         </svg>
         <div class="cover-report">
@@ -36,14 +46,19 @@ const copy = translations[lang];
       </div>}
       {id === 'helpdesk' && <div class="cover-ticket">
         <strong data-i18n="work.helpdesk.title">{project.displayTitle[lang]}</strong>
-        {['queue', 'resolve'].map((item,i) => <div>
-          <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-            <circle cx="18" cy="18" r="15" opacity=".2"/>
-            <circle cx="18" cy="18" r="15" stroke-dasharray={i ? '38 100' : '72 100'} transform="rotate(-90 18 18)"/>
-            <path d="M18 9V18L24 21"/>
-          </svg>
-          <span data-i18n={`work.cover.${item}`}>{copy[`work.cover.${item}`]}</span>
-        </div>)}
+        {(['queue', 'resolve'] as const).map((item, i) => {
+          const key = `work.cover.${item}` as TranslationKey;
+          return (
+            <div>
+              <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <circle cx="18" cy="18" r="15" opacity=".2"/>
+                <circle cx="18" cy="18" r="15" stroke-dasharray={i ? '38 100' : '72 100'} transform="rotate(-90 18 18)"/>
+                <path d="M18 9V18L24 21"/>
+              </svg>
+              <span data-i18n={key}>{copy[key]}</span>
+            </div>
+          );
+        })}
       </div>}
     </div>
   )}

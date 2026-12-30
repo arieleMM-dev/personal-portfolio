@@ -104,8 +104,7 @@ export async function initHeroScene(canvas: HTMLCanvasElement): Promise<HeroScen
     cube.group.rotation.y += reduced ? 0 : scrollProgress * 0.6;
     cube.updateInteraction(delta, pointer, pointerPresent, camera, reduced);
     cube.setVideoState(video.ready, video.aspect);
-    const launchedTower = city.update(elapsed, heartbeat, reduced);
-    if (launchedTower >= 0) document.dispatchEvent(new CustomEvent('portfolio:tower-pulse'));
+    city.update(elapsed, heartbeat, reduced);
     environment.update(elapsed, heartbeat);
     particles.update(elapsed);
   }

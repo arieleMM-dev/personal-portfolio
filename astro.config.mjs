@@ -9,6 +9,13 @@ import tailwindcss from '@tailwindcss/vite';
 const { PUBLIC_SITE_URL } = loadEnv('production', '.', 'PUBLIC_');
 export default defineConfig({
   site: PUBLIC_SITE_URL || SITE.url,
+  i18n: {
+    defaultLocale: 'es',
+    locales: ['es', 'en'],
+    routing: {
+      prefixDefaultLocale: false,
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
     build: {

@@ -1,7 +1,13 @@
 ---
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { translations } from '../data/translations';
+import { DEFAULT_LOCALE, t, type Locale } from '../i18n';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
 const file = 'cv-ariel-morillo.pdf';
 const available = existsSync(resolve('public', file));
 ---
@@ -12,7 +18,7 @@ const available = existsSync(resolve('public', file));
     <circle cx="19" cy="16" r="3"/><path d="M13 25C13 18 25 18 25 25Z"/>
   </svg>
   <span>
-    <span data-i18n="contact.cvView">{translations.es['contact.cvView']}</span>
+    <span data-i18n="contact.cvView">{t(lang, 'contact.cvView')}</span>
   </span>
   <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
     <path d="M12 3V16M6 10L12 16L18 10M4 19V21H20V19" />

@@ -78,13 +78,13 @@ test('ray/box hit remains correct under rotation, translation, scale and Y-down 
   assert.equal(interaction.attraction, 0);
 });
 
-test('source selection is restricted to the two local videos', () => {
+test('source selection is restricted to the bundled local video', () => {
   assert.equal(selectHeroVideo(''), 'video1');
   assert.equal(selectHeroVideo('?heroVideo=video1'), 'video1');
-  assert.equal(selectHeroVideo('?heroVideo=video2'), 'video2');
+  assert.equal(selectHeroVideo('?heroVideo=video2'), 'video1');
   assert.equal(selectHeroVideo('?heroVideo=https://example.com/x.mp4'), 'video1');
   assert.equal(HERO_VIDEO_SOURCES.video1, 'assets/hero/video1-optimized.mp4');
-  assert.equal(HERO_VIDEO_SOURCES.video2, 'video2.mp4');
+  assert.deepEqual(Object.keys(HERO_VIDEO_SOURCES), ['video1']);
 });
 
 test('the default aquatic asset exists, stays below 8 MB and supports MP4 fast-start', () => {
@@ -133,8 +133,8 @@ test('muted inline autoplay retries after rejection, pauses, and cleans up media
   globalThis.window = host;
   try {
     let invalidations = 0;
-    const source = createHeroVideo('/portfolio/', 'video2', () => invalidations++);
-    assert.equal(video.src, '/portfolio/video2.mp4');
+    const source = createHeroVideo('/portfolio/', 'video1', () => invalidations++);
+    assert.equal(video.src, '/portfolio/assets/hero/video1-optimized.mp4');
     assert.ok(video.muted && video.defaultMuted && video.playsInline && video.hidden && video.loop);
     assert.equal(source.texture.colorSpace, THREE.SRGBColorSpace);
     assert.equal(source.ready, false);

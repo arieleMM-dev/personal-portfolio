@@ -73,7 +73,7 @@ export function initSpatialNarrative() {
         scrollTrigger: { trigger: '#contact', start: 'top bottom', end: 'clamp(bottom bottom)', scrub: .85 },
       });
     }
-    for (const [attribute, anchor] of [['headerTone', '70px'], ['trackerTone', '50%'], ['audioTone', '94%']] as const) {
+    for (const [attribute, anchor] of [['headerTone', '70px'], ['trackerTone', '50%']] as const) {
       document.querySelectorAll<HTMLElement>('#home, [data-surface-tone]').forEach(surface => {
         const tone = surface.dataset.surfaceTone ?? 'dark';
         ScrollTrigger.create({ trigger: surface, start: `top ${anchor}`, end: `bottom ${anchor}`, onEnter: () => { document.documentElement.dataset[attribute] = tone; }, onEnterBack: () => { document.documentElement.dataset[attribute] = tone; } });

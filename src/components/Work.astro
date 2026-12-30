@@ -1,10 +1,15 @@
 ---
 import { projectPath, inProgress, projects, projectOrder, type Project } from '../data/work';
-import { translations } from '../data/translations';
-
+import { DEFAULT_LOCALE, getTranslations, type Locale } from '../i18n';
 import ProjectCover from './ProjectCover.astro';
 import TechnologyList from './TechnologyList.astro';
-const copy = translations.es;
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const copy = getTranslations(lang);
 ---
 <section class="work portfolio-section" id="work" aria-labelledby="work-title" data-project-carousel>
   <div class="work__heading">
@@ -17,20 +22,27 @@ const copy = translations.es;
   <div class="work__showcase" data-reveal>
     <span class="sr-only" id="carousel-help" data-i18n="work.hint">{copy['work.hint']}</span>
     <ol class="work__carousel" id="work-projects" data-project-stage aria-label={copy['work.title']} data-i18n-aria-label="work.title">
-      {projectOrder.map(id => {
+      {projectOrder.map((id) => {
         const project: Project = projects[id];
         return (
           <li class="work__slide" data-carousel-slide data-project-id={id}>
-            <a class="work__visual" draggable="false" href={projectPath(id)} data-project-open={id} data-project-visual
-              aria-label={`${copy['work.viewProject']}: ${project.displayTitle.es}`} data-i18n-aria-label={`work.${id}.open`}>
-              <div class="work__media" data-project-media><ProjectCover id={id} /></div>
+            <a
+              class="work__visual"
+              draggable="false"
+              href={projectPath(id, lang)}
+              data-project-open={id}
+              data-project-visual
+              aria-label={`${copy['work.viewProject']}: ${project.displayTitle[lang]}`}
+              data-i18n-aria-label={`work.${id}.open`}
+            >
+              <div class="work__media" data-project-media><ProjectCover id={id} lang={lang} /></div>
               <span class="work__elapsed" aria-hidden="true"></span>
             </a>
             <div class="work__slide-info">
-              <h3 data-i18n={`work.${id}.title`}>{project.displayTitle.es}</h3>
-              <p data-i18n={`work.${id}.short`}>{project.short.es}</p>
-              <TechnologyList technologies={project.tags}/>
-              <a class="work__link" href={projectPath(id)} data-project-path={id}>
+              <h3 data-i18n={`work.${id}.title`}>{project.displayTitle[lang]}</h3>
+              <p data-i18n={`work.${id}.short`}>{project.short[lang]}</p>
+              <TechnologyList technologies={project.tags} lang={lang} />
+              <a class="work__link" href={projectPath(id, lang)} data-project-path={id}>
                 <span data-i18n="work.openDetail">{copy['work.openDetail']}</span> ↗
               </a>
             </div>
@@ -39,15 +51,15 @@ const copy = translations.es;
       })}
     </ol>
     <div class="work__captions" data-carousel-spotlight>
-      {projectOrder.map(id => (
+      {projectOrder.map((id) => (
         <article data-caption>
           <div>
-            <h3 data-i18n={`work.${id}.title`}>{projects[id].displayTitle.es}</h3>
-            <TechnologyList technologies={projects[id].tags}/>
+            <h3 data-i18n={`work.${id}.title`}>{projects[id].displayTitle[lang]}</h3>
+            <TechnologyList technologies={projects[id].tags} lang={lang} />
           </div>
           <div>
-            <p data-i18n={`work.${id}.short`}>{projects[id].short.es}</p>
-            <a class="work__link" href={projectPath(id)} data-project-path={id}>
+            <p data-i18n={`work.${id}.short`}>{projects[id].short[lang]}</p>
+            <a class="work__link" href={projectPath(id, lang)} data-project-path={id}>
               <span data-i18n="work.openDetail">{copy['work.openDetail']}</span>
               <svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 9H24L17 2M24 9L17 16"/></svg>
             </a>
@@ -58,24 +70,25 @@ const copy = translations.es;
   </div>
   <div class="work__progress" data-reveal>
     <h3 data-i18n="work.progress">{copy['work.progress']}</h3>
-    {inProgress.map(id => (
-      <a href={projectPath(id)} data-project-open={id} data-project-id={id}>
-        <span class="work__thumbnail"><ProjectCover id={id}/></span>
-        <span><strong data-i18n={`work.${id}.title`}>{projects[id].displayTitle.es}</strong>
-        <span data-i18n={`work.${id}.short`}>{projects[id].short.es}</span></span>
+    {inProgress.map((id) => (
+      <a href={projectPath(id, lang)} data-project-open={id} data-project-id={id}>
+        <span class="work__thumbnail"><ProjectCover id={id} lang={lang} /></span>
+        <span>
+          <strong data-i18n={`work.${id}.title`}>{projects[id].displayTitle[lang]}</strong>
+          <span data-i18n={`work.${id}.short`}>{projects[id].short[lang]}</span>
+        </span>
         <span aria-hidden="true">↗</span>
       </a>
     ))}
   </div>
 </section>
 
-
 <script>
   import { initProjectCarousel } from '../scripts/home/projectCarousel';
 
   const destroyCarousel = initProjectCarousel();
 
-  window.addEventListener('pagehide', event => {
+  window.addEventListener('pagehide', (event) => {
     if (!event.persisted) { destroyCarousel(); }
   });
 </script>

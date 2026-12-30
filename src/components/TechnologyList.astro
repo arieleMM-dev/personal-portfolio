@@ -1,8 +1,21 @@
 ---
 import { technologyIcon, technologyIcons } from '../data/technologies';
-interface Props { technologies: string[]; lang?: "es" | "en" }
-const { technologies, lang = 'es' } = Astro.props;
+import { DEFAULT_LOCALE, t, type Locale } from '../i18n';
+
+interface Props {
+  technologies: string[];
+  lang?: Locale;
+}
+
+const { technologies, lang = DEFAULT_LOCALE } = Astro.props;
 ---
-<ul class="tech-list" aria-label={lang === 'es' ? 'Tecnologías' : 'Technologies'} data-i18n-aria-label="common.technologies">
-  {technologies.map(name => <li translate="no">{Object.hasOwn(technologyIcons, name) && <span class="tech-icon" style={`--tech-icon: url('${technologyIcon(name)}')`} aria-hidden="true"></span>}<span>{name}</span></li>)}
+<ul class="tech-list" aria-label={t(lang, 'common.technologies')} data-i18n-aria-label="common.technologies">
+  {technologies.map((name) => (
+    <li translate="no">
+      {Object.hasOwn(technologyIcons, name) && (
+        <span class="tech-icon" style={`--tech-icon: url('${technologyIcon(name)}')`} aria-hidden="true"></span>
+      )}
+      <span>{name}</span>
+    </li>
+  ))}
 </ul>

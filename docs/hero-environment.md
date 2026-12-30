@@ -56,8 +56,8 @@ material y la proyección en `videoProjectionMaterial.ts`, los extremos de cáma
 `HERO_CAMERA`, bloom en `heroScene.ts` y color/densidad de niebla en
 `HERO_PALETTE`. No se añaden dependencias npm.
 
-La implementación del video, sus shaders y las dos vistas de comparación se
-explican en [hero-video-projection.md](./hero-video-projection.md).
+La implementación del video y sus shaders se explican en
+[hero-video-projection.md](./hero-video-projection.md).
 
 ## Cómo se construye la imagen
 
@@ -190,8 +190,8 @@ altura mínima de 44px y foco visible. La navegación fija sincroniza `inert` y
 ## Verificación
 
 ```sh
-npx tsc --noEmit -p tsconfig.json
-node --experimental-strip-types --test tests/hero-camera.test.mjs tests/hero-environment.test.mjs tests/hero-video.test.mjs
+npm run typecheck
+npm test
 npm run build
 ```
 

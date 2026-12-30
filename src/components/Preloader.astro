@@ -1,3 +1,14 @@
+---
+import { DEFAULT_LOCALE, getTranslations, type Locale } from '../i18n';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = DEFAULT_LOCALE } = Astro.props;
+const copy = getTranslations(lang);
+---
+
 <div class="preloader" data-preloader aria-hidden="false">
   <canvas class="preloader__canvas" data-preloader-canvas aria-hidden="true"></canvas>
 
@@ -8,7 +19,17 @@
     </div>
   </div>
 
-  <button type="button" class="preloader__skip" data-preloader-skip aria-label="Saltar intro" data-i18n-aria-label="preloader.skipLabel">
-    <span data-i18n="preloader.skip">Saltar</span> <span aria-hidden="true">→</span>
+  <button
+    type="button"
+    class="preloader__skip"
+    data-preloader-skip
+    aria-label={copy['preloader.skipLabel']}
+    data-i18n-aria-label="preloader.skipLabel"
+  >
+    <span class="preloader__skip-line" aria-hidden="true"></span>
+    <span class="preloader__skip-label" data-i18n="preloader.skip">{copy['preloader.skip']}</span>
+    <svg class="preloader__skip-arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+      <path d="M2 8H14M9.5 3.5L14 8L9.5 12.5" />
+    </svg>
   </button>
 </div>
